@@ -1,0 +1,18 @@
+# dependencies
+node_modules
+
+# Next.js temporary build files
+.next
+out
+
+# private keys and settings
+.env*
+
+# build info
+*.tsbuildinfo
+next-env.d.ts
+
+# other
+.DS_Store
+.vercel
+npm-debug.log*
