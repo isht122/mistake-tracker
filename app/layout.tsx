@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import OnboardingGate from "@/components/OnboardingGate";
-import { MistakesProvider } from "@/lib/MistakesContext";
-import { SubjectsProvider } from "@/lib/SubjectsContext";
+import AuthGate from "@/components/AuthGate";
+import { AuthProvider } from "@/lib/AuthContext";
 import "./globals.css";
 
 const inter = Inter({
@@ -33,11 +32,9 @@ export default function RootLayout({
       className={`${inter.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-dvh bg-[#F8F7FF] text-[#1E1B4B] antialiased">
-        <SubjectsProvider>
-          <MistakesProvider>
-            <OnboardingGate>{children}</OnboardingGate>
-          </MistakesProvider>
-        </SubjectsProvider>
+        <AuthProvider>
+          <AuthGate>{children}</AuthGate>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BarChart3,
   BookOpen,
   FolderOpen,
   Home,
+  LogOut,
   PlusCircle,
   RotateCcw,
 } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
 
 interface NavItem {
   id: string;
@@ -42,7 +44,13 @@ export default function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
+  const { user, signOut } = useAuth();
   const [todayLabel, setTodayLabel] = useState("");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+
+  const email = user?.email ?? "";
+  const avatarLetter = (email.trim()[0] ?? "U").toUpperCase();
 
   useEffect(() => {
     setTodayLabel(
@@ -53,6 +61,34 @@ export default function AppShell({
       }).format(new Date()),
     );
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    function handlePointerDown(event: MouseEvent | TouchEvent) {
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsMobileMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   return (
     <div className="flex min-h-dvh w-full bg-[#F8F7FF]">
@@ -120,11 +156,84 @@ export default function AppShell({
             );
           })}
         </nav>
+
+        {/* Account block at bottom of sidebar */}
+        <div className="mt-auto flex flex-col items-center gap-3 border-t border-[#E5E7EB] pt-4 lg:items-stretch">
+          <div
+            title={email}
+            className="flex items-center justify-center gap-2.5 lg:justify-start"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-sm font-semibold text-[#4338CA]">
+              {avatarLetter}
+            </span>
+            <span className="hidden min-w-0 truncate text-sm font-medium text-[#1E1B4B] lg:inline">
+              {email}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            title="Log out"
+            aria-label="Log out"
+            className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF] lg:w-full lg:px-3"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">Log out</span>
+          </button>
+        </div>
       </aside>
 
       {/* Main working area */}
-      <div className="min-h-dvh w-full min-w-0 flex-1 sm:pl-[72px] lg:pl-[240px]">
-        <main className="w-full p-4 pb-[180px] sm:p-6 lg:p-8">
+      <div className="flex min-h-dvh w-full min-w-0 flex-1 flex-col sm:pl-[72px] lg:pl-[240px]">
+        {/* Phone (< 640px) sticky 56px top bar */}
+        <div
+          ref={mobileMenuRef}
+          className="sticky top-0 z-30 flex h-[56px] w-full items-center justify-between border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 sm:hidden"
+        >
+          <div className="flex items-center gap-2">
+            <BookOpen
+              className="h-5 w-5 shrink-0 text-[#4338CA]"
+              aria-hidden="true"
+            />
+            <span className="text-base font-bold tracking-tight text-[#1E1B4B]">
+              Mistake Tracker
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-label="Account menu"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF2FF] text-sm font-semibold text-[#4338CA]">
+              {avatarLetter}
+            </span>
+          </button>
+
+          {isMobileMenuOpen && (
+            <div className="absolute top-[60px] right-4 z-40 w-64 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_8px_24px_rgba(30,27,75,0.12)]">
+              <p className="truncate text-sm font-medium text-[#1E1B4B]">
+                {email}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  void signOut();
+                }}
+                className="mt-3 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40"
+              >
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Log out</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        <main className="w-full flex-1 p-4 pb-[180px] sm:p-6 lg:p-8">
           <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-[#1E1B4B]">
