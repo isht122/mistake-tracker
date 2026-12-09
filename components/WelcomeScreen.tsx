@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, BookOpen } from "lucide-react";
 import StarterSetCards from "@/components/StarterSetCards";
 import type { StarterSetKey } from "@/data/starterSets";
 import { useMistakes } from "@/lib/MistakesContext";
@@ -12,11 +14,41 @@ export default function WelcomeScreen() {
   const { chooseStarterSet } = useSubjects();
   const { loadSampleMistakes } = useMistakes();
 
-  function handleSelectSet(key: StarterSetKey) {
-    chooseStarterSet(key);
-    if (key === "school") {
-      loadSampleMistakes();
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (errorTimerRef.current) {
+        clearTimeout(errorTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleSelectSet(key: StarterSetKey) {
+    if (saving) return;
+
+    setSaving(true);
+    setErrorMessage(null);
+
+    const result = await chooseStarterSet(key);
+    if (!result.ok) {
+      setSaving(false);
+      setErrorMessage(result.message);
+      if (errorTimerRef.current) {
+        clearTimeout(errorTimerRef.current);
+      }
+      errorTimerRef.current = setTimeout(() => {
+        setErrorMessage(null);
+      }, 4000);
+      return;
     }
+
+    if (key === "school") {
+      loadSampleMistakes(result.subjects);
+    }
+
     router.push("/");
   }
 
@@ -43,8 +75,28 @@ export default function WelcomeScreen() {
           </p>
         </div>
 
-        <StarterSetCards onSelect={handleSelectSet} columns="welcome" />
+        <StarterSetCards
+          onSelect={(key) => void handleSelectSet(key)}
+          columns="welcome"
+          disabled={saving}
+        />
       </main>
+
+      <AnimatePresence>
+        {errorMessage && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="pointer-events-none fixed bottom-6 left-1/2 z-40 flex max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-2 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm font-medium text-[#DC2626] shadow-[0_4px_16px_rgba(220,38,38,0.12)]"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

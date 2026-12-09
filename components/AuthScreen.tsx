@@ -18,7 +18,13 @@ type AuthMode = "login" | "signup";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function AuthScreen() {
-  const { hasSupabaseConfig, signIn, signUp } = useAuth();
+  const {
+    hasSupabaseConfig,
+    accountNotice,
+    clearAccountNotice,
+    signIn,
+    signUp,
+  } = useAuth();
 
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
@@ -32,6 +38,7 @@ export default function AuthScreen() {
     setMode(nextMode);
     setError(null);
     setSuccessMessage(null);
+    if (accountNotice) clearAccountNotice();
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -150,6 +157,21 @@ export default function AuthScreen() {
       {/* Form Container */}
       <main className="-mt-5 flex flex-1 items-start justify-center px-4 pb-8 md:col-span-7 md:mt-0 md:items-center md:p-6 lg:p-10">
         <div className="w-full max-w-[440px] rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-[0_2px_12px_rgba(30,27,75,0.05)]">
+          <AnimatePresence>
+            {accountNotice && (
+              <motion.p
+                role="status"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="mb-4 rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
+              >
+                {accountNotice}
+              </motion.p>
+            )}
+          </AnimatePresence>
+
           {/* Segmented Control */}
           <div
             role="tablist"
@@ -226,6 +248,7 @@ export default function AuthScreen() {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (error) setError(null);
+                  if (accountNotice) clearAccountNotice();
                 }}
                 placeholder="you@example.com"
                 className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
@@ -250,6 +273,7 @@ export default function AuthScreen() {
                   onChange={(e) => {
                     setPassword(e.target.value);
                     if (error) setError(null);
+                    if (accountNotice) clearAccountNotice();
                   }}
                   placeholder="••••••••"
                   className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"

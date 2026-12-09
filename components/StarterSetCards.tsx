@@ -17,11 +17,13 @@ const SET_ICONS: Record<
 interface StarterSetCardsProps {
   onSelect: (key: StarterSetKey) => void;
   columns?: "welcome" | "panel";
+  disabled?: boolean;
 }
 
 export default function StarterSetCards({
   onSelect,
   columns = "welcome",
+  disabled = false,
 }: StarterSetCardsProps) {
   const gridClass =
     columns === "panel"
@@ -42,10 +44,15 @@ export default function StarterSetCards({
           <motion.button
             key={set.key}
             type="button"
-            whileTap={{ scale: 0.98 }}
+            disabled={disabled}
+            whileTap={disabled ? undefined : { scale: 0.98 }}
             transition={{ duration: 0.1 }}
             onClick={() => onSelect(set.key)}
-            className={`flex w-full cursor-pointer flex-col items-start justify-between rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] text-left shadow-[0_2px_12px_rgba(30,27,75,0.05)] transition-all hover:border-[#4338CA]/50 hover:shadow-[0_4px_16px_rgba(67,56,202,0.08)] ${cardHeightClass}`}
+            className={`flex w-full flex-col items-start justify-between rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] text-left shadow-[0_2px_12px_rgba(30,27,75,0.05)] transition-all ${cardHeightClass} ${
+              disabled
+                ? "cursor-not-allowed opacity-60"
+                : "cursor-pointer hover:border-[#4338CA]/50 hover:shadow-[0_4px_16px_rgba(67,56,202,0.08)]"
+            }`}
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EEF2FF] text-[#4338CA]">
               <Icon className="h-5 w-5" aria-hidden="true" />

@@ -19,13 +19,18 @@ interface SignInResult {
   errorMessage: string | null;
 }
 
+type DeleteAccountResult = { ok: true } | { ok: false; message: string };
+
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   hasSupabaseConfig: boolean;
+  accountNotice: string | null;
+  clearAccountNotice: () => void;
   signUp: (email: string, password: string) => Promise<SignUpResult>;
   signIn: (email: string, password: string) => Promise<SignInResult>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<DeleteAccountResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -75,10 +80,29 @@ function mapSupabaseAuthError(error: {
   return "Something went wrong. Please try again.";
 }
 
+function isUnauthenticatedError(error: {
+  message?: string;
+  code?: string;
+  status?: number;
+}): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toLowerCase();
+  return (
+    error.status === 401 ||
+    code === "pgrst301" ||
+    message.includes("not logged in") ||
+    message.includes("not authenticated") ||
+    message.includes("jwt") ||
+    message.includes("session") ||
+    message.includes("unauthenticated")
+  );
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [hasSupabaseConfig, setHasSupabaseConfig] = useState(true);
+  const [accountNotice, setAccountNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -118,6 +142,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  function clearAccountNotice() {
+    setAccountNotice(null);
+  }
+
   async function signUp(
     email: string,
     password: string,
@@ -130,6 +158,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         needsEmailConfirmation: false,
       };
     }
+
+    setAccountNotice(null);
 
     try {
       const { data, error } = await supabase.auth.signUp({ email, password });
@@ -167,6 +197,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
 
+    setAccountNotice(null);
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -202,15 +234,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function deleteAccount(): Promise<DeleteAccountResult> {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user) {
+      return {
+        ok: false,
+        message:
+          "Your session has ended. Please log in again and try once more.",
+      };
+    }
+
+    // PHOTOS LATER: delete the student's stored photos before deleting the account.
+    try {
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) {
+        if (isUnauthenticatedError(error)) {
+          return {
+            ok: false,
+            message:
+              "Your session has ended. Please log in again and try once more.",
+          };
+        }
+        return {
+          ok: false,
+          message:
+            "Could not delete your account. Please check your internet and try again.",
+        };
+      }
+
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // The account no longer exists on the server; ignore local signOut errors.
+      }
+
+      setAccountNotice("Your account has been deleted.");
+      setUser(null);
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message:
+          "Could not delete your account. Please check your internet and try again.",
+      };
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
         hasSupabaseConfig,
+        accountNotice,
+        clearAccountNotice,
         signUp,
         signIn,
         signOut,
+        deleteAccount,
       }}
     >
       {children}

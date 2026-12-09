@@ -15,11 +15,16 @@ export const SUBJECT_COLORS = [
 
 export type StarterSetKey = "school" | "college" | "job" | "empty";
 
+export interface StarterSubject {
+  name: string;
+  color: string;
+}
+
 export interface StarterSetOption {
   key: StarterSetKey;
   title: string;
   description: string;
-  subjects: Subject[];
+  subjects: StarterSubject[];
 }
 
 export const STARTER_SETS: StarterSetOption[] = [
@@ -28,11 +33,11 @@ export const STARTER_SETS: StarterSetOption[] = [
     title: "School",
     description: "Physics, Chemistry, Maths, Biology, English",
     subjects: [
-      { id: "school-physics", name: "Physics", color: "#3B82F6" },
-      { id: "school-chemistry", name: "Chemistry", color: "#10B981" },
-      { id: "school-maths", name: "Maths", color: "#F59E0B" },
-      { id: "school-biology", name: "Biology", color: "#EC4899" },
-      { id: "school-english", name: "English", color: "#8B5CF6" },
+      { name: "Physics", color: "#3B82F6" },
+      { name: "Chemistry", color: "#10B981" },
+      { name: "Maths", color: "#F59E0B" },
+      { name: "Biology", color: "#EC4899" },
+      { name: "English", color: "#8B5CF6" },
     ],
   },
   {
@@ -40,19 +45,11 @@ export const STARTER_SETS: StarterSetOption[] = [
     title: "College",
     description: "Mathematics, Computer Science, Physics, Economics, English",
     subjects: [
-      {
-        id: "college-mathematics",
-        name: "Mathematics",
-        color: SUBJECT_COLORS[0],
-      },
-      {
-        id: "college-computer-science",
-        name: "Computer Science",
-        color: SUBJECT_COLORS[1],
-      },
-      { id: "college-physics", name: "Physics", color: SUBJECT_COLORS[2] },
-      { id: "college-economics", name: "Economics", color: SUBJECT_COLORS[3] },
-      { id: "college-english", name: "English", color: SUBJECT_COLORS[4] },
+      { name: "Mathematics", color: SUBJECT_COLORS[0] },
+      { name: "Computer Science", color: SUBJECT_COLORS[1] },
+      { name: "Physics", color: SUBJECT_COLORS[2] },
+      { name: "Economics", color: SUBJECT_COLORS[3] },
+      { name: "English", color: SUBJECT_COLORS[4] },
     ],
   },
   {
@@ -61,23 +58,11 @@ export const STARTER_SETS: StarterSetOption[] = [
     description:
       "Quantitative Aptitude, Reasoning, English, General Knowledge, Current Affairs",
     subjects: [
-      {
-        id: "job-quantitative-aptitude",
-        name: "Quantitative Aptitude",
-        color: SUBJECT_COLORS[0],
-      },
-      { id: "job-reasoning", name: "Reasoning", color: SUBJECT_COLORS[1] },
-      { id: "job-english", name: "English", color: SUBJECT_COLORS[2] },
-      {
-        id: "job-general-knowledge",
-        name: "General Knowledge",
-        color: SUBJECT_COLORS[3],
-      },
-      {
-        id: "job-current-affairs",
-        name: "Current Affairs",
-        color: SUBJECT_COLORS[4],
-      },
+      { name: "Quant. Aptitude", color: SUBJECT_COLORS[0] },
+      { name: "Reasoning", color: SUBJECT_COLORS[1] },
+      { name: "English", color: SUBJECT_COLORS[2] },
+      { name: "G.K.", color: SUBJECT_COLORS[3] },
+      { name: "Current Affairs", color: SUBJECT_COLORS[4] },
     ],
   },
   {
@@ -88,7 +73,7 @@ export const STARTER_SETS: StarterSetOption[] = [
   },
 ];
 
-export function getNextSubjectColor(existingSubjects: Subject[]): string {
+export function getNextSubjectColor(existingSubjects: Pick<Subject, "color">[]): string {
   const used = new Set(existingSubjects.map((s) => s.color.toUpperCase()));
   const unused = SUBJECT_COLORS.find((c) => !used.has(c.toUpperCase()));
   if (unused) return unused;

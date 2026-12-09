@@ -11,7 +11,9 @@ import {
   LogOut,
   PlusCircle,
   RotateCcw,
+  User,
 } from "lucide-react";
+import AccountDialog from "@/components/AccountDialog";
 import { useAuth } from "@/lib/AuthContext";
 
 interface NavItem {
@@ -47,7 +49,9 @@ export default function AppShell({
   const { user, signOut } = useAuth();
   const [todayLabel, setTodayLabel] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileAvatarButtonRef = useRef<HTMLButtonElement>(null);
 
   const email = user?.email ?? "";
   const avatarLetter = (email.trim()[0] ?? "U").toUpperCase();
@@ -159,9 +163,12 @@ export default function AppShell({
 
         {/* Account block at bottom of sidebar */}
         <div className="mt-auto flex flex-col items-center gap-3 border-t border-[#E5E7EB] pt-4 lg:items-stretch">
-          <div
-            title={email}
-            className="flex items-center justify-center gap-2.5 lg:justify-start"
+          <button
+            type="button"
+            onClick={() => setIsAccountOpen(true)}
+            title="Account"
+            aria-label="Account"
+            className="flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] text-left transition-colors hover:bg-[#F8F7FF] focus-visible:outline-2 focus-visible:outline-[#4338CA] lg:w-full lg:justify-start lg:px-2"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-sm font-semibold text-[#4338CA]">
               {avatarLetter}
@@ -169,7 +176,7 @@ export default function AppShell({
             <span className="hidden min-w-0 truncate text-sm font-medium text-[#1E1B4B] lg:inline">
               {email}
             </span>
-          </div>
+          </button>
 
           <button
             type="button"
@@ -202,6 +209,7 @@ export default function AppShell({
           </div>
 
           <button
+            ref={mobileAvatarButtonRef}
             type="button"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
@@ -222,9 +230,20 @@ export default function AppShell({
                 type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  void signOut();
+                  setIsAccountOpen(true);
                 }}
                 className="mt-3 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40"
+              >
+                <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Account</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  void signOut();
+                }}
+                className="mt-2 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Log out</span>
@@ -300,6 +319,11 @@ export default function AppShell({
           );
         })}
       </nav>
+      <AccountDialog
+        isOpen={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+        fallbackFocusRef={mobileAvatarButtonRef}
+      />
     </div>
   );
 }

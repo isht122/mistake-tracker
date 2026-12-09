@@ -14,13 +14,14 @@ import type {
   NewMistakeInput,
   ReviewOutcome,
   ReviewResult,
+  Subject,
 } from "@/lib/types";
 
 interface MistakesContextValue {
   mistakes: Mistake[];
   addMistake: (input: NewMistakeInput) => void;
   reviewMistake: (id: string, result: ReviewResult) => ReviewOutcome;
-  loadSampleMistakes: () => void;
+  loadSampleMistakes: (subjects: Subject[]) => void;
   deleteMistakesBySubject: (subjectId: string) => void;
   clearAllMistakes: () => void;
 }
@@ -32,9 +33,9 @@ const MistakesContext = createContext<MistakesContextValue | undefined>(
 export function MistakesProvider({ children }: { children: ReactNode }) {
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
 
-  function loadSampleMistakes() {
-    // BACKEND LATER
-    setMistakes(createSampleMistakes());
+  function loadSampleMistakes(subjects: Subject[]) {
+    // BACKEND LATER (Step C)
+    setMistakes(createSampleMistakes(subjects));
   }
 
   function addMistake(input: NewMistakeInput) {
@@ -57,7 +58,7 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       isSample: false,
     };
 
-    // BACKEND LATER
+    // BACKEND LATER (Step C)
     setMistakes((prev) => [newMistake, ...prev]);
   }
 
@@ -72,7 +73,7 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
 
     if (result === "still_confused") {
       const tomorrowKey = addDaysToDateKey(1, now);
-      // BACKEND LATER
+      // BACKEND LATER (Step C)
       setMistakes((prev) =>
         prev.map((m) =>
           m.id === id
@@ -91,7 +92,7 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
 
     const { completes, nextDateKey } = previewGotItOutcome(target, now);
 
-    // BACKEND LATER
+    // BACKEND LATER (Step C)
     setMistakes((prev) =>
       prev.map((m) =>
         m.id === id
@@ -113,12 +114,12 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
   }
 
   function deleteMistakesBySubject(subjectId: string) {
-    // BACKEND LATER
+    // BACKEND LATER (Step C)
     setMistakes((prev) => prev.filter((m) => m.subjectId !== subjectId));
   }
 
   function clearAllMistakes() {
-    // BACKEND LATER
+    // BACKEND LATER (Step C)
     setMistakes([]);
   }
 
