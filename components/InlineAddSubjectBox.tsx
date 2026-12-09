@@ -55,7 +55,7 @@ export default function InlineAddSubjectBox({
             }
           }}
           placeholder="Type subject name"
-          maxLength={20}
+          maxLength={30}
           autoFocus
           className="min-h-[48px] flex-1 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
         />

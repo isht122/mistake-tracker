@@ -37,7 +37,6 @@ export interface Mistake {
   text: string;
   correctAnswer?: string;
   reason?: MistakeReason;
-  photoPreview?: string;
   planDuration: ReviewDuration;
   planGap: ReviewGap;
   createdAt: string;
@@ -46,7 +45,6 @@ export interface Mistake {
   status: MistakeStatus;
   reviewCount: number;
   lastReviewedAt: string | null;
-  isSample: boolean;
 }
 
 export interface NewMistakeInput {
@@ -54,7 +52,6 @@ export interface NewMistakeInput {
   text: string;
   correctAnswer?: string;
   reason?: MistakeReason;
-  photoPreview?: string;
   planDuration: ReviewDuration;
   planGap: ReviewGap;
 }

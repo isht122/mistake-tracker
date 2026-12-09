@@ -42,9 +42,8 @@ export default function ManageSubjectsPanel({
   } = useSubjects();
   const {
     mistakes,
-    deleteMistakesBySubject,
+    removeMistakesOfSubject,
     clearAllMistakes,
-    loadSampleMistakes,
   } = useMistakes();
 
   const [view, setView] = useState<PanelView>("list");
@@ -198,7 +197,7 @@ export default function ManageSubjectsPanel({
       return;
     }
 
-    deleteMistakesBySubject(id);
+    removeMistakesOfSubject(id);
     if (selectedSubjectId === id) {
       onClearSelectedSubject?.();
     }
@@ -258,9 +257,6 @@ export default function ManageSubjectsPanel({
     }
 
     clearAllMistakes();
-    if (selectedSetKey === "school") {
-      loadSampleMistakes(result.subjects);
-    }
     onClearSelectedSubject?.();
     onClose();
     triggerUpdatedToast("Subjects updated");
@@ -376,7 +372,7 @@ export default function ManageSubjectsPanel({
                                         void saveRename(subject.id);
                                       }
                                     }}
-                                    maxLength={20}
+                                    maxLength={30}
                                     autoFocus
                                     className="min-h-[48px] flex-1 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm text-[#1E1B4B] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
                                   />

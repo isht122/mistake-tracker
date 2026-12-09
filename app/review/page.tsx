@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, CheckCircle2, PartyPopper } from "lucide-react";
+import { BookOpen, CheckCircle2, Loader2, PartyPopper } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import {
   diffDaysFromToday,
@@ -27,6 +27,8 @@ export default function ReviewPage() {
   const [queueItems, setQueueItems] = useState<QueueSnapshotItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [savingResult, setSavingResult] = useState<ReviewResult | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const [gotItCount, setGotItCount] = useState(0);
@@ -62,16 +64,26 @@ export default function ReviewPage() {
     ? mistakes.find((m) => m.id === currentItem.id)
     : undefined;
 
-  function handleAnswer(result: ReviewResult) {
-    if (!currentMistake || isTransitioning) return;
+  async function handleAnswer(result: ReviewResult) {
+    if (!currentMistake || savingResult !== null || isTransitioning) return;
     if (currentMistake.correctAnswer && !revealed) return;
 
+    setSavingResult(result);
+    setSaveError(null);
+
+    const response = await reviewMistake(currentMistake.id, result);
+    setSavingResult(null);
+
+    if (!response.ok) {
+      setSaveError(response.message);
+      return;
+    }
+
     setIsTransitioning(true);
-    const outcome = reviewMistake(currentMistake.id, result);
 
     if (result === "got_it") {
       setGotItCount((prev) => prev + 1);
-      if (outcome.outcome === "completed") {
+      if (response.outcome.outcome === "completed") {
         setCompletedCount((prev) => prev + 1);
       }
     } else {
@@ -228,7 +240,9 @@ export default function ReviewPage() {
 
           const hasCorrectAnswer = Boolean(currentMistake.correctAnswer);
           const buttonsDisabled =
-            isTransitioning || (hasCorrectAnswer && !revealed);
+            savingResult !== null ||
+            isTransitioning ||
+            (hasCorrectAnswer && !revealed);
           const gotItPreview = previewGotItOutcome(currentMistake);
           const gotItSubtext = gotItPreview.completes
             ? "Completes this mistake"
@@ -268,7 +282,7 @@ export default function ReviewPage() {
                     className="w-full space-y-5 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-6 lg:p-8"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
                         <span
                           aria-hidden="true"
                           className="h-3 w-3 shrink-0 rounded-full"
@@ -276,13 +290,13 @@ export default function ReviewPage() {
                             backgroundColor: subjectInfo?.color ?? "#4338CA",
                           }}
                         />
-                        <span className="text-sm font-semibold text-[#1E1B4B]">
+                        <span className="truncate text-sm font-semibold text-[#1E1B4B]">
                           {subjectInfo?.name ?? currentMistake.subjectId}
                         </span>
                       </div>
 
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`shrink-0 text-xs font-semibold ${
                           currentItem.diffDays < 0
                             ? "text-[#F59E0B]"
                             : "text-[#4338CA]"
@@ -300,36 +314,20 @@ export default function ReviewPage() {
                       </div>
                     )}
 
-                    {currentMistake.text ? (
-                      <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-[#1E1B4B] lg:text-2xl">
-                        {currentMistake.text}
-                      </p>
-                    ) : (
-                      currentMistake.photoPreview && (
-                        <p className="text-base text-[#6B7280]">Photo mistake</p>
-                      )
-                    )}
-
-                    {currentMistake.photoPreview && (
-                      <div className="overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentMistake.photoPreview}
-                          alt="Mistake photo"
-                          className="max-h-[320px] w-full rounded-[12px] object-contain"
-                        />
-                      </div>
-                    )}
+                    <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-[#1E1B4B] lg:text-2xl">
+                      {currentMistake.text}
+                    </p>
 
                     {hasCorrectAnswer && (
                       <div>
                         {!revealed ? (
                           <motion.button
                             type="button"
+                            disabled={savingResult !== null || isTransitioning}
                             whileTap={{ scale: 0.98 }}
                             transition={{ duration: 0.1 }}
                             onClick={() => setRevealed(true)}
-                            className="h-[56px] w-full cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#4338CA] transition-colors hover:border-[#4338CA]"
+                            className="h-[56px] w-full cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Show answer
                           </motion.button>
@@ -362,14 +360,20 @@ export default function ReviewPage() {
                               buttonsDisabled ? undefined : { scale: 0.98 }
                             }
                             transition={{ duration: 0.1 }}
-                            onClick={() => handleAnswer("still_confused")}
-                            className={`h-[56px] w-full rounded-[12px] border border-[#F59E0B] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#B45309] transition-colors ${
+                            onClick={() => void handleAnswer("still_confused")}
+                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#F59E0B] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#B45309] transition-colors ${
                               buttonsDisabled
                                 ? "cursor-not-allowed opacity-45"
                                 : "cursor-pointer hover:bg-[#FFFBEB]"
                             }`}
                           >
-                            Still confused
+                            {savingResult === "still_confused" && (
+                              <Loader2
+                                className="h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>Still confused</span>
                           </motion.button>
                           <p className="mt-1.5 text-center text-xs text-[#6B7280]">
                             Comes back tomorrow
@@ -384,20 +388,35 @@ export default function ReviewPage() {
                               buttonsDisabled ? undefined : { scale: 0.98 }
                             }
                             transition={{ duration: 0.1 }}
-                            onClick={() => handleAnswer("got_it")}
-                            className={`h-[56px] w-full rounded-[12px] bg-[#16A34A] px-3 text-sm font-semibold text-[#FFFFFF] transition-colors ${
+                            onClick={() => void handleAnswer("got_it")}
+                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#16A34A] px-3 text-sm font-semibold text-[#FFFFFF] transition-colors ${
                               buttonsDisabled
                                 ? "cursor-not-allowed opacity-45"
                                 : "cursor-pointer hover:bg-[#15803D]"
                             }`}
                           >
-                            Got it
+                            {savingResult === "got_it" && (
+                              <Loader2
+                                className="h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>Got it</span>
                           </motion.button>
                           <p className="mt-1.5 text-center text-xs text-[#6B7280]">
                             {gotItSubtext}
                           </p>
                         </div>
                       </div>
+
+                      {saveError && (
+                        <p
+                          role="alert"
+                          className="mt-2 text-center text-xs font-medium text-[#DC2626]"
+                        >
+                          {saveError}
+                        </p>
+                      )}
                     </div>
                   </motion.section>
                 </AnimatePresence>

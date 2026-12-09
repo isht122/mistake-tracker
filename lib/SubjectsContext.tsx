@@ -19,7 +19,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Subject } from "@/lib/types";
 
 const MAX_SUBJECTS = 30;
-const MAX_NAME_LENGTH = 20;
+const MAX_NAME_LENGTH = 30;
 
 const LOAD_ERROR_MESSAGE =
   "Could not load your data. Please check your internet and try again.";
@@ -69,7 +69,7 @@ function mapDbError(error: { code?: string } | null | undefined): string {
     return "You already have this subject.";
   }
   if (error?.code === "23514") {
-    return "Subject name must be 1 to 20 characters.";
+    return "Subject name must be 1 to 30 characters.";
   }
   return "Could not save. Please check your internet and try again.";
 }
@@ -167,7 +167,7 @@ export function SubjectsProvider({ children }: { children: ReactNode }) {
     if (!normalized || normalized.length > MAX_NAME_LENGTH) {
       return {
         ok: false,
-        message: "Subject name must be 1 to 20 characters.",
+        message: "Subject name must be 1 to 30 characters.",
       };
     }
 

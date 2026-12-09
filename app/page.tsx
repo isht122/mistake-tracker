@@ -182,7 +182,7 @@ export default function HomePage() {
                   return (
                     <li key={mistake.id} className="py-4 first:pt-1 last:pb-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
                           <span
                             aria-hidden="true"
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -190,13 +190,13 @@ export default function HomePage() {
                               backgroundColor: subjectInfo?.color ?? "#4338CA",
                             }}
                           />
-                          <span className="text-xs font-semibold text-[#1E1B4B]">
+                          <span className="truncate text-xs font-semibold text-[#1E1B4B]">
                             {subjectInfo?.name ?? mistake.subjectId}
                           </span>
                         </div>
 
                         <span
-                          className={`text-xs font-semibold ${
+                          className={`shrink-0 text-xs font-semibold ${
                             diffDays < 0
                               ? "text-[#F59E0B]"
                               : "text-[#4338CA]"
@@ -206,41 +206,21 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      <div className="mt-2 flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          {mistake.text ? (
-                            <p className="line-clamp-2 text-sm text-[#1E1B4B]">
-                              {mistake.text}
-                            </p>
-                          ) : (
-                            mistake.photoPreview && (
-                              <p className="text-sm text-[#6B7280]">
-                                Photo added
-                              </p>
-                            )
-                          )}
+                      <div className="mt-2">
+                        <p className="line-clamp-2 text-sm text-[#1E1B4B]">
+                          {mistake.text}
+                        </p>
 
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            {mistake.reason && (
-                              <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#1E1B4B]">
-                                {mistake.reason}
-                              </span>
-                            )}
-                            <span className="text-xs text-[#6B7280]">
-                              Review {mistake.planGap} for{" "}
-                              {mistake.planDuration}
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {mistake.reason && (
+                            <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#1E1B4B]">
+                              {mistake.reason}
                             </span>
-                          </div>
+                          )}
+                          <span className="text-xs text-[#6B7280]">
+                            Review {mistake.planGap} for {mistake.planDuration}
+                          </span>
                         </div>
-
-                        {mistake.photoPreview && (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={mistake.photoPreview}
-                            alt="Mistake thumbnail"
-                            className="h-12 w-12 shrink-0 rounded-[8px] border border-[#E5E7EB] object-cover"
-                          />
-                        )}
                       </div>
                     </li>
                   );

@@ -33,13 +33,11 @@ export default function RecentlyAddedCard({
               ? hasMoreLines
                 ? `${firstLine}...`
                 : firstLine
-              : mistake.photoPreview
-                ? "Photo added"
-                : "";
+              : "";
 
             return (
               <li key={mistake.id} className="py-3 first:pt-1 last:pb-1">
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -47,7 +45,7 @@ export default function RecentlyAddedCard({
                       backgroundColor: subjectInfo?.color ?? "#4338CA",
                     }}
                   />
-                  <span className="text-xs font-medium text-[#1E1B4B]">
+                  <span className="truncate text-xs font-medium text-[#1E1B4B]">
                     {subjectInfo?.name ?? mistake.subjectId}
                   </span>
                 </div>

@@ -59,7 +59,7 @@ export default function SubjectChips({
                     : "#FFFFFF"
                   : "#1E1B4B",
               }}
-              className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-[12px] border px-3.5 text-sm font-medium transition-colors"
+              className="inline-flex min-h-[48px] max-w-full cursor-pointer items-center gap-2 rounded-[12px] border px-3.5 text-sm font-medium transition-colors"
             >
               <span
                 aria-hidden="true"
@@ -72,7 +72,7 @@ export default function SubjectChips({
                     : subject.color,
                 }}
               />
-              <span>{subject.name}</span>
+              <span className="truncate">{subject.name}</span>
             </motion.button>
           );
         })}

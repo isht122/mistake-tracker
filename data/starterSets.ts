@@ -58,7 +58,7 @@ export const STARTER_SETS: StarterSetOption[] = [
     description:
       "Quantitative Aptitude, Reasoning, English, General Knowledge, Current Affairs",
     subjects: [
-      { name: "Quant. Aptitude", color: SUBJECT_COLORS[0] },
+      { name: "Quant Aptitude", color: SUBJECT_COLORS[0] },
       { name: "Reasoning", color: SUBJECT_COLORS[1] },
       { name: "English", color: SUBJECT_COLORS[2] },
       { name: "G.K.", color: SUBJECT_COLORS[3] },

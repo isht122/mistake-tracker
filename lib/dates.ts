@@ -9,6 +9,11 @@ export function toLocalDateKey(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function parseLocalDateKey(dateKey: string): Date {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
 export function addDaysToDateKey(
   days: number,
   fromDate: Date = new Date(),
@@ -82,6 +87,48 @@ export function gapToDays(gap: ReviewGap): number {
   }
 }
 
+export function dbToGap(days: number): ReviewGap {
+  switch (days) {
+    case 1:
+      return "every 1 day";
+    case 2:
+      return "every 2 days";
+    case 3:
+      return "every 3 days";
+    case 7:
+      return "every 7 days";
+    default:
+      return "every 3 days";
+  }
+}
+
+export function durationToDb(duration: ReviewDuration): {
+  value: number;
+  unit: "days" | "months";
+} {
+  switch (duration) {
+    case "7 days":
+      return { value: 7, unit: "days" };
+    case "14 days":
+      return { value: 14, unit: "days" };
+    case "1 month":
+      return { value: 1, unit: "months" };
+    case "3 months":
+      return { value: 3, unit: "months" };
+  }
+}
+
+export function dbToDuration(value: number, unit: string): ReviewDuration {
+  if (unit === "days") {
+    if (value === 7) return "7 days";
+    if (value === 14) return "14 days";
+    return value <= 7 ? "7 days" : "14 days";
+  }
+  if (value === 1) return "1 month";
+  if (value === 3) return "3 months";
+  return value >= 3 ? "3 months" : "1 month";
+}
+
 export function previewGotItOutcome(
   mistake: Pick<Mistake, "planGap" | "planEndDate">,
   today: Date = new Date(),
@@ -93,8 +140,7 @@ export function previewGotItOutcome(
 }
 
 export function formatDateKey(dateKey: string): string {
-  const [y, m, d] = dateKey.split("-").map(Number);
-  const date = new Date(y, m - 1, d);
+  const date = parseLocalDateKey(dateKey);
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",

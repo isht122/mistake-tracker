@@ -6,13 +6,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, BookOpen } from "lucide-react";
 import StarterSetCards from "@/components/StarterSetCards";
 import type { StarterSetKey } from "@/data/starterSets";
-import { useMistakes } from "@/lib/MistakesContext";
 import { useSubjects } from "@/lib/SubjectsContext";
 
 export default function WelcomeScreen() {
   const router = useRouter();
   const { chooseStarterSet } = useSubjects();
-  const { loadSampleMistakes } = useMistakes();
 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -43,10 +41,6 @@ export default function WelcomeScreen() {
         setErrorMessage(null);
       }, 4000);
       return;
-    }
-
-    if (key === "school") {
-      loadSampleMistakes(result.subjects);
     }
 
     router.push("/");
