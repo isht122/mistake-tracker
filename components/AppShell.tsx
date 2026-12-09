@@ -28,7 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", href: "/", icon: Home },
   { id: "add-mistake", label: "Add Mistake", href: "/add", icon: PlusCircle },
   { id: "review", label: "Review", href: "/review", icon: RotateCcw },
-  { id: "subjects", label: "Subjects", icon: FolderOpen, disabled: true },
+  { id: "subjects", label: "Subjects", href: "/subjects", icon: FolderOpen },
   { id: "progress", label: "Progress", icon: BarChart3, disabled: true },
 ];
 
@@ -36,6 +36,7 @@ interface AppShellProps {
   title: string;
   subtitle?: string;
   headerAction?: ReactNode;
+  customHeader?: ReactNode;
   children: ReactNode;
 }
 
@@ -43,6 +44,7 @@ export default function AppShell({
   title,
   subtitle,
   headerAction,
+  customHeader,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -114,7 +116,13 @@ export default function AppShell({
         <nav className="mt-6 flex flex-1 flex-col gap-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = Boolean(item.href && pathname === item.href);
+            const isActive = Boolean(
+              item.href &&
+                (item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`)),
+            );
             const tooltip = item.disabled
               ? `${item.label} (Soon)`
               : item.label;
@@ -254,12 +262,16 @@ export default function AppShell({
 
         <main className="w-full flex-1 p-4 pb-[180px] sm:p-6 lg:p-8">
           <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#1E1B4B]">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="mt-1 text-sm text-[#6B7280]">{subtitle}</p>
+            <div className="min-w-0 flex-1">
+              {customHeader ?? (
+                <>
+                  <h1 className="text-2xl font-bold tracking-tight text-[#1E1B4B]">
+                    {title}
+                  </h1>
+                  {subtitle && (
+                    <p className="mt-1 text-sm text-[#6B7280]">{subtitle}</p>
+                  )}
+                </>
               )}
             </div>
 
@@ -284,7 +296,13 @@ export default function AppShell({
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = Boolean(item.href && pathname === item.href);
+          const isActive = Boolean(
+            item.href &&
+              (item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`)),
+          );
 
           if (item.href && !item.disabled) {
             return (

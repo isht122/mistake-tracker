@@ -8,14 +8,12 @@ import ReviewPlanPicker from "@/components/ReviewPlanPicker";
 import SubjectChips from "@/components/SubjectChips";
 import SuccessMessage from "@/components/SuccessMessage";
 import { useSubjects } from "@/lib/SubjectsContext";
-import type { MistakeReason, NewMistakeInput, ReviewPlan } from "@/lib/types";
-
-const REASONS: MistakeReason[] = [
-  "Silly mistake",
-  "Concept not clear",
-  "Calculation error",
-  "Misread question",
-];
+import {
+  MISTAKE_REASONS,
+  type MistakeReason,
+  type NewMistakeInput,
+  type ReviewPlan,
+} from "@/lib/types";
 
 const DEFAULT_REVIEW_PLAN: ReviewPlan = {
   gap: "every 3 days",
@@ -204,7 +202,7 @@ export default function AddMistakeForm({
                       Reason
                     </p>
                     <div className="grid grid-cols-2 gap-2">
-                      {REASONS.map((option) => {
+                      {MISTAKE_REASONS.map((option) => {
                         const isSelected = reason === option;
                         return (
                           <motion.button

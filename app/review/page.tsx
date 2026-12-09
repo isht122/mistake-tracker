@@ -64,6 +64,14 @@ export default function ReviewPage() {
     ? mistakes.find((m) => m.id === currentItem.id)
     : undefined;
 
+  useEffect(() => {
+    if (!ready) return;
+    if (currentIndex < queueItems.length && !currentMistake) {
+      setRevealed(false);
+      setCurrentIndex((prev) => prev + 1);
+    }
+  }, [ready, currentIndex, queueItems.length, currentMistake]);
+
   async function handleAnswer(result: ReviewResult) {
     if (!currentMistake || savingResult !== null || isTransitioning) return;
     if (currentMistake.correctAnswer && !revealed) return;

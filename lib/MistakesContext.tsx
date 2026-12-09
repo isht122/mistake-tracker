@@ -28,6 +28,7 @@ import type {
   NewMistakeInput,
   ReviewOutcome,
   ReviewResult,
+  UpdateMistakeInput,
 } from "@/lib/types";
 
 const LOAD_ERROR_MESSAGE =
@@ -58,12 +59,23 @@ type ReviewMistakeResult =
   | { ok: true; outcome: ReviewOutcome }
   | { ok: false; message: string };
 
+type UpdateMistakeResult =
+  | { ok: true; mistake: Mistake }
+  | { ok: false; message: string };
+
+type DeleteMistakeResult = { ok: true } | { ok: false; message: string };
+
 interface MistakesContextValue {
   mistakes: Mistake[];
   loading: boolean;
   loadError: string | null;
   retry: () => void;
   addMistake: (input: NewMistakeInput) => Promise<AddMistakeResult>;
+  updateMistake: (
+    id: string,
+    changes: UpdateMistakeInput,
+  ) => Promise<UpdateMistakeResult>;
+  deleteMistake: (id: string) => Promise<DeleteMistakeResult>;
   reviewMistake: (
     id: string,
     result: ReviewResult,
@@ -328,6 +340,104 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function updateMistake(
+    id: string,
+    changes: UpdateMistakeInput,
+  ): Promise<UpdateMistakeResult> {
+    const currentUserId = user?.id;
+    const supabase = getSupabaseBrowserClient();
+    if (!currentUserId || !supabase) {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+
+    const trimmedText = changes.text.trim();
+    const trimmedCorrect =
+      changes.correctAnswer && changes.correctAnswer.trim()
+        ? changes.correctAnswer.trim()
+        : null;
+
+    try {
+      const { data, error } = await supabase
+        .from("mistakes")
+        .update({
+          subject_id: changes.subjectId,
+          text: trimmedText,
+          correct_answer: trimmedCorrect,
+          reason: changes.reason ?? null,
+        })
+        .eq("id", id)
+        .eq("user_id", currentUserId)
+        .select("*")
+        .single();
+
+      if (isStale(currentUserId)) {
+        return {
+          ok: false,
+          message: "Could not save. Please check your internet and try again.",
+        };
+      }
+
+      if (error || !data) {
+        return { ok: false, message: mapSaveMistakeError(error) };
+      }
+
+      const updatedMistake = mapDbRowToMistake(data as DbMistakeRow);
+      setMistakes((prev) =>
+        prev.map((m) => (m.id === id ? updatedMistake : m)),
+      );
+      return { ok: true, mistake: updatedMistake };
+    } catch {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+  }
+
+  async function deleteMistake(id: string): Promise<DeleteMistakeResult> {
+    const currentUserId = user?.id;
+    const supabase = getSupabaseBrowserClient();
+    if (!currentUserId || !supabase) {
+      return {
+        ok: false,
+        message: "Could not delete. Please check your internet and try again.",
+      };
+    }
+
+    try {
+      const { error } = await supabase
+        .from("mistakes")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUserId);
+
+      if (isStale(currentUserId)) {
+        return {
+          ok: false,
+          message: "Could not delete. Please check your internet and try again.",
+        };
+      }
+
+      if (error) {
+        return {
+          ok: false,
+          message: "Could not delete. Please check your internet and try again.",
+        };
+      }
+
+      setMistakes((prev) => prev.filter((m) => m.id !== id));
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message: "Could not delete. Please check your internet and try again.",
+      };
+    }
+  }
+
   function removeMistakesOfSubject(subjectId: string) {
     setMistakes((prev) => prev.filter((m) => m.subjectId !== subjectId));
   }
@@ -344,6 +454,8 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
         loadError,
         retry,
         addMistake,
+        updateMistake,
+        deleteMistake,
         reviewMistake,
         removeMistakesOfSubject,
         clearAllMistakes,

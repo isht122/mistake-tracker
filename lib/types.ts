@@ -10,6 +10,13 @@ export type MistakeReason =
   | "Calculation error"
   | "Misread question";
 
+export const MISTAKE_REASONS: MistakeReason[] = [
+  "Silly mistake",
+  "Concept not clear",
+  "Calculation error",
+  "Misread question",
+];
+
 export type ReviewDuration = "7 days" | "14 days" | "1 month" | "3 months";
 
 export type ReviewGap =
@@ -54,4 +61,11 @@ export interface NewMistakeInput {
   reason?: MistakeReason;
   planDuration: ReviewDuration;
   planGap: ReviewGap;
+}
+
+export interface UpdateMistakeInput {
+  subjectId: string;
+  text: string;
+  correctAnswer: string | null;
+  reason: MistakeReason | null;
 }

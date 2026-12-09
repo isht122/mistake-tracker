@@ -147,3 +147,11 @@ export function formatDateKey(dateKey: string): string {
     year: "numeric",
   }).format(date);
 }
+
+export function formatShortDate(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
