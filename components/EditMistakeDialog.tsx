@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, X } from "lucide-react";
+import { Camera, Loader2, X } from "lucide-react";
+import PhotoThumb from "@/components/PhotoThumb";
 import { useMistakes } from "@/lib/MistakesContext";
+import { compressImage } from "@/lib/photos";
 import { useSubjects } from "@/lib/SubjectsContext";
 import { MISTAKE_REASONS, type Mistake, type MistakeReason } from "@/lib/types";
 
@@ -25,14 +27,36 @@ export default function EditMistakeDialog({
   const [text, setText] = useState("");
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [reason, setReason] = useState<MistakeReason | null>(null);
+  const [newPhotoBlob, setNewPhotoBlob] = useState<Blob | null>(null);
+  const [newPhotoPreviewUrl, setNewPhotoPreviewUrl] = useState<string | null>(
+    null,
+  );
+  const [markedRemovePhoto, setMarkedRemovePhoto] = useState(false);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const newPreviewUrlRef = useRef<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
 
+  newPreviewUrlRef.current = newPhotoPreviewUrl;
+
   const isOpen = mistake !== null;
+
+  function revokeNewPreview() {
+    if (newPreviewUrlRef.current) {
+      URL.revokeObjectURL(newPreviewUrlRef.current);
+    }
+    setNewPhotoPreviewUrl(null);
+    setNewPhotoBlob(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
 
   useEffect(() => {
     if (mistake) {
@@ -40,10 +64,26 @@ export default function EditMistakeDialog({
       setText(mistake.text);
       setCorrectAnswer(mistake.correctAnswer ?? "");
       setReason(mistake.reason ?? null);
+      if (newPreviewUrlRef.current) {
+        URL.revokeObjectURL(newPreviewUrlRef.current);
+      }
+      setNewPhotoPreviewUrl(null);
+      setNewPhotoBlob(null);
+      setMarkedRemovePhoto(false);
+      setCompressingPhoto(false);
+      setPhotoError(null);
       setSaving(false);
       setError(null);
     }
   }, [mistake]);
+
+  useEffect(() => {
+    return () => {
+      if (newPreviewUrlRef.current) {
+        URL.revokeObjectURL(newPreviewUrlRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -62,6 +102,12 @@ export default function EditMistakeDialog({
 
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
+
+    if (newPreviewUrlRef.current) {
+      URL.revokeObjectURL(newPreviewUrlRef.current);
+      setNewPhotoPreviewUrl(null);
+      setNewPhotoBlob(null);
+    }
 
     const prev = previousFocusRef.current;
     previousFocusRef.current = null;
@@ -83,19 +129,55 @@ export default function EditMistakeDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, saving, onClose]);
 
+  async function handlePhotoSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setCompressingPhoto(true);
+    setPhotoError(null);
+    if (error) setError(null);
+
+    try {
+      const compressed = await compressImage(file);
+      if (newPreviewUrlRef.current) {
+        URL.revokeObjectURL(newPreviewUrlRef.current);
+      }
+      const objectUrl = URL.createObjectURL(compressed);
+      setNewPhotoBlob(compressed);
+      setNewPhotoPreviewUrl(objectUrl);
+      setMarkedRemovePhoto(false);
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error
+          ? err.message
+          : "This photo type is not supported. Please try a JPEG or PNG photo.",
+      );
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } finally {
+      setCompressingPhoto(false);
+    }
+  }
+
   const trimmedText = text.trim();
   const trimmedCorrect = correctAnswer.trim();
   const origCorrect = (mistake?.correctAnswer ?? "").trim();
   const origReason = mistake?.reason ?? null;
+  const photoChanged =
+    newPhotoBlob !== null ||
+    (Boolean(mistake?.photoPath) && markedRemovePhoto);
 
   const hasChanges =
     mistake !== null &&
     (subjectId !== mistake.subjectId ||
       trimmedText !== mistake.text.trim() ||
       trimmedCorrect !== origCorrect ||
-      reason !== origReason);
+      reason !== origReason ||
+      photoChanged);
 
-  const canSave = !saving && hasChanges && trimmedText.length > 0;
+  const canSave =
+    !saving && !compressingPhoto && hasChanges && trimmedText.length > 0;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -109,6 +191,8 @@ export default function EditMistakeDialog({
       text: trimmedText,
       correctAnswer: trimmedCorrect || null,
       reason,
+      ...(newPhotoBlob ? { newPhotoBlob } : {}),
+      ...(markedRemovePhoto && !newPhotoBlob ? { removePhoto: true } : {}),
     });
 
     setSaving(false);
@@ -122,6 +206,7 @@ export default function EditMistakeDialog({
     const targetSubjectName =
       subjects.find((s) => s.id === subjectId)?.name ?? "another subject";
 
+    revokeNewPreview();
     onClose();
     onSaved(moved ? `Moved to ${targetSubjectName}` : "Changes saved");
   }
@@ -223,7 +308,118 @@ export default function EditMistakeDialog({
                   />
                 </div>
 
-                {/* PHOTOS LATER (Step D): photo replace/remove goes here. */}
+                {/* Photo section */}
+                <div>
+                  <p className="mb-1.5 text-sm font-medium text-[#1E1B4B]">
+                    Photo
+                  </p>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handlePhotoSelected(e)}
+                    className="hidden"
+                    aria-label="Add or replace photo"
+                  />
+
+                  {compressingPhoto ? (
+                    <div className="flex h-[96px] w-full items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] text-xs font-medium text-[#4338CA]">
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Preparing photo...</span>
+                    </div>
+                  ) : newPhotoPreviewUrl ? (
+                    <div className="flex items-center gap-3">
+                      <div className="h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={newPhotoPreviewUrl}
+                          alt="Photo of the mistake"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Replace
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            revokeNewPreview();
+                            if (mistake.photoPath) {
+                              setMarkedRemovePhoto(true);
+                            }
+                          }}
+                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : mistake.photoPath && markedRemovePhoto ? (
+                    <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] px-3.5 py-2">
+                      <p className="text-sm text-[#6B7280]">
+                        Photo will be removed
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setMarkedRemovePhoto(false)}
+                        className="min-h-[44px] cursor-pointer px-2 text-sm font-semibold text-[#4338CA] hover:text-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        Undo
+                      </button>
+                    </div>
+                  ) : mistake.photoPath ? (
+                    <div className="flex items-center gap-3">
+                      <PhotoThumb
+                        path={mistake.photoPath}
+                        size={96}
+                        rounded="rounded-[12px]"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Replace
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMarkedRemovePhoto(true)}
+                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex h-[96px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <Camera className="h-5 w-5" aria-hidden="true" />
+                      <span>Add photo</span>
+                    </button>
+                  )}
+
+                  {photoError && (
+                    <p
+                      role="alert"
+                      className="mt-2 text-xs font-medium text-[#DC2626]"
+                    >
+                      {photoError}
+                    </p>
+                  )}
+                </div>
 
                 <div>
                   <label

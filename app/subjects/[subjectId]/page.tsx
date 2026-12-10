@@ -15,6 +15,8 @@ import {
 import AppShell from "@/components/AppShell";
 import DeleteMistakeDialog from "@/components/DeleteMistakeDialog";
 import EditMistakeDialog from "@/components/EditMistakeDialog";
+import PhotoLightbox from "@/components/PhotoLightbox";
+import PhotoThumb from "@/components/PhotoThumb";
 import SuccessMessage from "@/components/SuccessMessage";
 import { diffDaysFromToday, formatShortDate } from "@/lib/dates";
 import { useMistakes } from "@/lib/MistakesContext";
@@ -40,6 +42,7 @@ export default function SubjectDetailPage() {
 
   const [editingMistake, setEditingMistake] = useState<Mistake | null>(null);
   const [deletingMistake, setDeletingMistake] = useState<Mistake | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -345,30 +348,54 @@ export default function SubjectDetailPage() {
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      onClick={() => toggleExpand(mistake.id)}
-                      className="flex w-full cursor-pointer items-start justify-between gap-2 text-left"
-                    >
-                      <p
-                        className={`min-w-0 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#1E1B4B] ${
-                          isExpanded ? "" : "line-clamp-3"
-                        }`}
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleExpand(mistake.id)}
+                        className="flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-2 text-left"
                       >
-                        {mistake.text}
-                      </p>
-                      <span className="mt-0.5 shrink-0 text-[#6B7280]">
-                        {isExpanded ? (
-                          <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </span>
-                    </button>
+                        <p
+                          className={`min-w-0 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#1E1B4B] ${
+                            isExpanded ? "" : "line-clamp-3"
+                          }`}
+                        >
+                          {mistake.text}
+                        </p>
+                        <span className="mt-0.5 shrink-0 text-[#6B7280]">
+                          {isExpanded ? (
+                            <ChevronUp
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ChevronDown
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
+                      </button>
+
+                      {!isExpanded && mistake.photoPath && (
+                        <PhotoThumb
+                          path={mistake.photoPath}
+                          size={56}
+                          rounded="rounded-[8px]"
+                          onOpen={(url) => setLightboxUrl(url)}
+                        />
+                      )}
+                    </div>
+
+                    {isExpanded && mistake.photoPath && (
+                      <PhotoThumb
+                        path={mistake.photoPath}
+                        mode="contain"
+                        imgClassName="max-h-[360px]"
+                        rounded="rounded-[12px]"
+                        onOpen={(url) => setLightboxUrl(url)}
+                      />
+                    )}
 
                     {isExpanded && mistake.correctAnswer && (
                       <div className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] p-3">
@@ -430,6 +457,8 @@ export default function SubjectDetailPage() {
       />
 
       <SuccessMessage visible={showToast} message={toastMessage} />
+
+      <PhotoLightbox url={lightboxUrl} onClose={() => setLightboxUrl(null)} />
     </AppShell>
   );
 }

@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, CheckCircle2, Loader2, PartyPopper } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PhotoLightbox from "@/components/PhotoLightbox";
+import PhotoThumb from "@/components/PhotoThumb";
 import {
   diffDaysFromToday,
   formatDateKey,
@@ -34,6 +36,7 @@ export default function ReviewPage() {
   const [gotItCount, setGotItCount] = useState(0);
   const [stillConfusedCount, setStillConfusedCount] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -326,6 +329,16 @@ export default function ReviewPage() {
                       {currentMistake.text}
                     </p>
 
+                    {currentMistake.photoPath && (
+                      <PhotoThumb
+                        path={currentMistake.photoPath}
+                        mode="contain"
+                        imgClassName="max-h-[320px]"
+                        rounded="rounded-[12px]"
+                        onOpen={(url) => setLightboxUrl(url)}
+                      />
+                    )}
+
                     {hasCorrectAnswer && (
                       <div>
                         {!revealed ? (
@@ -475,6 +488,8 @@ export default function ReviewPage() {
           );
         })()
       )}
+
+      <PhotoLightbox url={lightboxUrl} onClose={() => setLightboxUrl(null)} />
     </AppShell>
   );
 }

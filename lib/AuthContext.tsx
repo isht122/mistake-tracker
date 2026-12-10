@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import { PHOTO_BUCKET, removePhotos } from "@/lib/photos";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface SignUpResult {
@@ -244,8 +245,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
 
-    // PHOTOS LATER: delete the student's stored photos before deleting the account.
     try {
+      const photoPaths: string[] = [];
+      let offset = 0;
+
+      while (true) {
+        const { data: files, error: listError } = await supabase.storage
+          .from(PHOTO_BUCKET)
+          .list(user.id, { limit: 100, offset });
+
+        if (listError) {
+          return {
+            ok: false,
+            message:
+              "Could not delete your photos. Please check your internet and try again.",
+          };
+        }
+
+        const batch = files ?? [];
+        for (const item of batch) {
+          if (item.name && item.name !== ".emptyFolderPlaceholder") {
+            photoPaths.push(`${user.id}/${item.name}`);
+          }
+        }
+
+        if (batch.length < 100) {
+          break;
+        }
+        offset += 100;
+      }
+
+      if (photoPaths.length > 0) {
+        const removed = await removePhotos(photoPaths);
+        if (!removed) {
+          return {
+            ok: false,
+            message:
+              "Could not delete your photos. Please check your internet and try again.",
+          };
+        }
+      }
+
       const { error } = await supabase.rpc("delete_my_account");
       if (error) {
         if (isUnauthenticatedError(error)) {

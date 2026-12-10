@@ -7,6 +7,8 @@ import { BookOpen, CheckCircle2, Plus } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import InlineAddSubjectBox from "@/components/InlineAddSubjectBox";
 import ManageSubjectsPanel from "@/components/ManageSubjectsPanel";
+import PhotoLightbox from "@/components/PhotoLightbox";
+import PhotoThumb from "@/components/PhotoThumb";
 import { diffDaysFromToday } from "@/lib/dates";
 import { useMistakes } from "@/lib/MistakesContext";
 import { useSubjects } from "@/lib/SubjectsContext";
@@ -23,6 +25,7 @@ export default function HomePage() {
   const [greeting, setGreeting] = useState("Good morning");
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [isAddingSubject, setIsAddingSubject] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setGreeting(getGreeting(new Date().getHours()));
@@ -206,21 +209,33 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      <div className="mt-2">
-                        <p className="line-clamp-2 text-sm text-[#1E1B4B]">
-                          {mistake.text}
-                        </p>
+                      <div className="mt-2 flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm text-[#1E1B4B]">
+                            {mistake.text}
+                          </p>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          {mistake.reason && (
-                            <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#1E1B4B]">
-                              {mistake.reason}
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {mistake.reason && (
+                              <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#1E1B4B]">
+                                {mistake.reason}
+                              </span>
+                            )}
+                            <span className="text-xs text-[#6B7280]">
+                              Review {mistake.planGap} for{" "}
+                              {mistake.planDuration}
                             </span>
-                          )}
-                          <span className="text-xs text-[#6B7280]">
-                            Review {mistake.planGap} for {mistake.planDuration}
-                          </span>
+                          </div>
                         </div>
+
+                        {mistake.photoPath && (
+                          <PhotoThumb
+                            path={mistake.photoPath}
+                            size={48}
+                            rounded="rounded-[8px]"
+                            onOpen={(url) => setLightboxUrl(url)}
+                          />
+                        )}
                       </div>
                     </li>
                   );
@@ -303,6 +318,8 @@ export default function HomePage() {
         isOpen={isManageOpen}
         onClose={() => setIsManageOpen(false)}
       />
+
+      <PhotoLightbox url={lightboxUrl} onClose={() => setLightboxUrl(null)} />
 
       {/* Phone (< 640px) floating "+" button */}
       <Link

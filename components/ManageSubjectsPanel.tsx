@@ -12,6 +12,7 @@ import {
   type StarterSetKey,
 } from "@/data/starterSets";
 import { useMistakes } from "@/lib/MistakesContext";
+import { removePhotos } from "@/lib/photos";
 import { useSubjects } from "@/lib/SubjectsContext";
 
 type PanelView =
@@ -189,6 +190,10 @@ export default function ManageSubjectsPanel({
     setBusy(true);
     setPanelError(null);
 
+    const photoPathsToDelete = mistakes
+      .filter((m) => m.subjectId === id && m.photoPath)
+      .map((m) => m.photoPath as string);
+
     const result = await deleteSubject(id);
     setBusy(false);
 
@@ -198,6 +203,9 @@ export default function ManageSubjectsPanel({
     }
 
     removeMistakesOfSubject(id);
+    if (photoPathsToDelete.length > 0) {
+      void removePhotos(photoPathsToDelete);
+    }
     if (selectedSubjectId === id) {
       onClearSelectedSubject?.();
     }
@@ -248,6 +256,10 @@ export default function ManageSubjectsPanel({
     setBusy(true);
     setPanelError(null);
 
+    const photoPathsToDelete = mistakes
+      .filter((m) => m.photoPath)
+      .map((m) => m.photoPath as string);
+
     const result = await applyStarterSet(selectedSetKey, "replace");
     setBusy(false);
 
@@ -257,6 +269,9 @@ export default function ManageSubjectsPanel({
     }
 
     clearAllMistakes();
+    if (photoPathsToDelete.length > 0) {
+      void removePhotos(photoPathsToDelete);
+    }
     onClearSelectedSubject?.();
     onClose();
     triggerUpdatedToast("Subjects updated");

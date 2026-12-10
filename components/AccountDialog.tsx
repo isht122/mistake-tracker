@@ -169,8 +169,8 @@ export default function AccountDialog({
                     Delete account
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#1E1B4B]">
-                    This permanently deletes your account, all your subjects and
-                    all your mistakes. This cannot be undone.
+                    This permanently deletes your account, all your subjects,
+                    mistakes and photos. This cannot be undone.
                   </p>
 
                   {!showConfirm ? (

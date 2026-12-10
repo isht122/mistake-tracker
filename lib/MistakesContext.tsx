@@ -20,6 +20,7 @@ import {
   previewGotItOutcome,
   toLocalDateKey,
 } from "@/lib/dates";
+import { removePhotos, uploadPhoto } from "@/lib/photos";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   Mistake,
@@ -40,6 +41,7 @@ interface DbMistakeRow {
   text: string;
   correct_answer: string | null;
   reason: string | null;
+  photo_path: string | null;
   plan_gap_days: number;
   plan_duration_value: number;
   plan_duration_unit: string;
@@ -95,6 +97,7 @@ function mapDbRowToMistake(row: DbMistakeRow): Mistake {
     text: row.text,
     ...(row.correct_answer ? { correctAnswer: row.correct_answer } : {}),
     ...(row.reason ? { reason: row.reason as MistakeReason } : {}),
+    photoPath: row.photo_path ?? null,
     planDuration: dbToDuration(row.plan_duration_value, row.plan_duration_unit),
     planGap: dbToGap(row.plan_gap_days),
     createdAt: row.created_at,
@@ -216,6 +219,20 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       };
     }
 
+    let uploadedPath: string | null = null;
+
+    if (input.photoBlob) {
+      try {
+        uploadedPath = await uploadPhoto(currentUserId, input.photoBlob);
+      } catch {
+        return {
+          ok: false,
+          message:
+            "Could not upload the photo. Please check your internet and try again.",
+        };
+      }
+    }
+
     const now = new Date();
     const gapDays = gapToDays(input.planGap);
     const durationDb = durationToDb(input.planDuration);
@@ -231,6 +248,7 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
           text: input.text,
           correct_answer: input.correctAnswer ?? null,
           reason: input.reason ?? null,
+          photo_path: uploadedPath,
           plan_gap_days: gapDays,
           plan_duration_value: durationDb.value,
           plan_duration_unit: durationDb.unit,
@@ -243,6 +261,9 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (isStale(currentUserId)) {
+        if (uploadedPath) {
+          void removePhotos([uploadedPath]);
+        }
         return {
           ok: false,
           message: "Could not save. Please check your internet and try again.",
@@ -250,6 +271,9 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       }
 
       if (error || !data) {
+        if (uploadedPath) {
+          void removePhotos([uploadedPath]);
+        }
         return { ok: false, message: mapSaveMistakeError(error) };
       }
 
@@ -257,6 +281,9 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       setMistakes((prev) => [savedMistake, ...prev]);
       return { ok: true, mistake: savedMistake };
     } catch {
+      if (uploadedPath) {
+        void removePhotos([uploadedPath]);
+      }
       return {
         ok: false,
         message: "Could not save. Please check your internet and try again.",
@@ -353,27 +380,63 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       };
     }
 
+    const existing = mistakes.find((m) => m.id === id);
+    const oldPhotoPath = existing?.photoPath ?? null;
+
+    let newUploadedPath: string | null = null;
+    if (changes.newPhotoBlob) {
+      try {
+        newUploadedPath = await uploadPhoto(
+          currentUserId,
+          changes.newPhotoBlob,
+        );
+      } catch {
+        return {
+          ok: false,
+          message:
+            "Could not upload the photo. Please check your internet and try again.",
+        };
+      }
+    }
+
     const trimmedText = changes.text.trim();
     const trimmedCorrect =
       changes.correctAnswer && changes.correctAnswer.trim()
         ? changes.correctAnswer.trim()
         : null;
 
+    const updatePayload: {
+      subject_id: string;
+      text: string;
+      correct_answer: string | null;
+      reason: MistakeReason | null;
+      photo_path?: string | null;
+    } = {
+      subject_id: changes.subjectId,
+      text: trimmedText,
+      correct_answer: trimmedCorrect,
+      reason: changes.reason ?? null,
+    };
+
+    if (newUploadedPath) {
+      updatePayload.photo_path = newUploadedPath;
+    } else if (changes.removePhoto) {
+      updatePayload.photo_path = null;
+    }
+
     try {
       const { data, error } = await supabase
         .from("mistakes")
-        .update({
-          subject_id: changes.subjectId,
-          text: trimmedText,
-          correct_answer: trimmedCorrect,
-          reason: changes.reason ?? null,
-        })
+        .update(updatePayload)
         .eq("id", id)
         .eq("user_id", currentUserId)
         .select("*")
         .single();
 
       if (isStale(currentUserId)) {
+        if (newUploadedPath) {
+          void removePhotos([newUploadedPath]);
+        }
         return {
           ok: false,
           message: "Could not save. Please check your internet and try again.",
@@ -381,7 +444,18 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       }
 
       if (error || !data) {
+        if (newUploadedPath) {
+          void removePhotos([newUploadedPath]);
+        }
         return { ok: false, message: mapSaveMistakeError(error) };
+      }
+
+      if (
+        (newUploadedPath || changes.removePhoto) &&
+        oldPhotoPath &&
+        oldPhotoPath !== newUploadedPath
+      ) {
+        void removePhotos([oldPhotoPath]);
       }
 
       const updatedMistake = mapDbRowToMistake(data as DbMistakeRow);
@@ -390,6 +464,9 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       );
       return { ok: true, mistake: updatedMistake };
     } catch {
+      if (newUploadedPath) {
+        void removePhotos([newUploadedPath]);
+      }
       return {
         ok: false,
         message: "Could not save. Please check your internet and try again.",
@@ -406,6 +483,8 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
         message: "Could not delete. Please check your internet and try again.",
       };
     }
+
+    const oldPhotoPath = mistakes.find((m) => m.id === id)?.photoPath ?? null;
 
     try {
       const { error } = await supabase
@@ -429,6 +508,9 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
       }
 
       setMistakes((prev) => prev.filter((m) => m.id !== id));
+      if (oldPhotoPath) {
+        void removePhotos([oldPhotoPath]);
+      }
       return { ok: true };
     } catch {
       return {

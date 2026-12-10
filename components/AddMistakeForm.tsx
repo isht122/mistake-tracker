@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Camera, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, Loader2, X } from "lucide-react";
 import ManageSubjectsPanel from "@/components/ManageSubjectsPanel";
 import ReviewPlanPicker from "@/components/ReviewPlanPicker";
 import SubjectChips from "@/components/SubjectChips";
 import SuccessMessage from "@/components/SuccessMessage";
+import { compressImage } from "@/lib/photos";
 import { useSubjects } from "@/lib/SubjectsContext";
 import {
   MISTAKE_REASONS,
@@ -32,6 +33,10 @@ export default function AddMistakeForm({
   const { subjects } = useSubjects();
   const [subject, setSubject] = useState<string | null>(null);
   const [whatWentWrong, setWhatWentWrong] = useState("");
+  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [reason, setReason] = useState<MistakeReason | null>(null);
@@ -41,21 +46,73 @@ export default function AddMistakeForm({
   const [showSuccess, setShowSuccess] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  previewUrlRef.current = photoPreviewUrl;
 
   const activeSubjectId =
     subject && subjects.some((s) => s.id === subject) ? subject : null;
 
   const canSave =
-    !saving && activeSubjectId !== null && whatWentWrong.trim().length > 0;
+    !saving &&
+    !compressingPhoto &&
+    activeSubjectId !== null &&
+    (whatWentWrong.trim().length > 0 || photoBlob !== null);
 
   useEffect(() => {
     return () => {
       if (successTimerRef.current) {
         clearTimeout(successTimerRef.current);
       }
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
     };
   }, []);
+
+  function clearPhoto() {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    setPhotoPreviewUrl(null);
+    setPhotoBlob(null);
+    setPhotoError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  async function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setCompressingPhoto(true);
+    setPhotoError(null);
+    if (saveError) setSaveError(null);
+
+    try {
+      const compressed = await compressImage(file);
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+      const objectUrl = URL.createObjectURL(compressed);
+      setPhotoBlob(compressed);
+      setPhotoPreviewUrl(objectUrl);
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error
+          ? err.message
+          : "This photo type is not supported. Please try a JPEG or PNG photo.",
+      );
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } finally {
+      setCompressingPhoto(false);
+    }
+  }
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
@@ -64,11 +121,16 @@ export default function AddMistakeForm({
     setSaving(true);
     setSaveError(null);
 
+    const trimmedText = whatWentWrong.trim();
+    // Photo-only mistakes use "Photo mistake" so the required DB text column stays valid.
+    const textToSave = trimmedText || "Photo mistake";
+
     const newMistake: NewMistakeInput = {
       subjectId: activeSubjectId,
-      text: whatWentWrong.trim(),
+      text: textToSave,
       ...(correctAnswer.trim() ? { correctAnswer: correctAnswer.trim() } : {}),
       ...(reason ? { reason } : {}),
+      ...(photoBlob ? { photoBlob } : {}),
       planDuration: reviewPlan.duration,
       planGap: reviewPlan.gap,
     };
@@ -82,6 +144,7 @@ export default function AddMistakeForm({
     }
 
     setWhatWentWrong("");
+    clearPhoto();
     setCorrectAnswer("");
     setReason(null);
     setShowMoreDetails(false);
@@ -141,20 +204,66 @@ export default function AddMistakeForm({
                   className="min-h-[120px] w-full flex-1 resize-y rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none disabled:opacity-60 sm:min-h-[176px]"
                 />
 
-                {/* PHOTOS LATER (Step D): upload to Supabase Storage and save photo_path. */}
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="flex h-[96px] w-full shrink-0 cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F3F4F6] px-3 text-xs font-medium text-[#6B7280]/70 sm:h-auto sm:min-h-[176px] sm:w-[160px]"
-                >
-                  <Camera className="h-5 w-5" aria-hidden="true" />
-                  <span className="text-center leading-tight">Add photo</span>
-                  <span className="rounded-full bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">
-                    Soon
-                  </span>
-                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => void handlePhotoChange(e)}
+                  className="hidden"
+                  aria-label="Add photo"
+                />
+
+                {compressingPhoto ? (
+                  <div className="flex h-[96px] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] sm:h-auto sm:min-h-[176px] sm:w-[160px]">
+                    <Loader2
+                      className="h-5 w-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span className="text-center leading-tight">
+                      Preparing photo...
+                    </span>
+                  </div>
+                ) : photoPreviewUrl ? (
+                  <div className="relative h-[96px] w-full shrink-0 overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] sm:h-auto sm:min-h-[176px] sm:w-[160px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoPreviewUrl}
+                      alt="Selected mistake preview"
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={clearPhoto}
+                      aria-label="Remove photo"
+                      className="absolute top-0 right-0 flex h-[44px] w-[44px] cursor-pointer items-start justify-end p-1.5 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1E1B4B]/80 text-[#FFFFFF]">
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </div>
+                ) : (
+                  <motion.button
+                    type="button"
+                    whileTap={saving ? undefined : { scale: 0.97 }}
+                    transition={{ duration: 0.1 }}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex h-[96px] w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60 sm:h-auto sm:min-h-[176px] sm:w-[160px]"
+                  >
+                    <Camera className="h-5 w-5" aria-hidden="true" />
+                    <span className="text-center leading-tight">Add photo</span>
+                  </motion.button>
+                )}
               </div>
+
+              {photoError && (
+                <p
+                  role="alert"
+                  className="mt-2 text-xs font-medium text-[#DC2626]"
+                >
+                  {photoError}
+                </p>
+              )}
             </div>
 
             <div className="border-t border-[#E5E7EB] pt-2">

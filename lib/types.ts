@@ -44,6 +44,7 @@ export interface Mistake {
   text: string;
   correctAnswer?: string;
   reason?: MistakeReason;
+  photoPath: string | null;
   planDuration: ReviewDuration;
   planGap: ReviewGap;
   createdAt: string;
@@ -59,6 +60,7 @@ export interface NewMistakeInput {
   text: string;
   correctAnswer?: string;
   reason?: MistakeReason;
+  photoBlob?: Blob;
   planDuration: ReviewDuration;
   planGap: ReviewGap;
 }
@@ -68,4 +70,6 @@ export interface UpdateMistakeInput {
   text: string;
   correctAnswer: string | null;
   reason: MistakeReason | null;
+  newPhotoBlob?: Blob | null;
+  removePhoto?: boolean;
 }
