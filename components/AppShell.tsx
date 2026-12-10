@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "add-mistake", label: "Add Mistake", href: "/add", icon: PlusCircle },
   { id: "review", label: "Review", href: "/review", icon: RotateCcw },
   { id: "subjects", label: "Subjects", href: "/subjects", icon: FolderOpen },
-  { id: "progress", label: "Progress", icon: BarChart3, disabled: true },
+  { id: "progress", label: "Progress", href: "/progress", icon: BarChart3 },
 ];
 
 interface AppShellProps {

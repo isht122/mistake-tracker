@@ -155,3 +155,21 @@ export function formatShortDate(isoTimestamp: string): string {
     month: "short",
   }).format(date);
 }
+
+export function formatShortDateKey(dateKey: string): string {
+  const date = parseLocalDateKey(dateKey);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
+export function getWeekStartDateKey(date: Date): string {
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  const monday = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() - daysSinceMonday,
+  );
+  return toLocalDateKey(monday);
+}
