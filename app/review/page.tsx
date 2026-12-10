@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Loader2, PartyPopper } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Loader2,
+  PartyPopper,
+} from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import PhotoThumb from "@/components/PhotoThumb";
 import {
   diffDaysFromToday,
   formatDateKey,
+  getPlanInfo,
   previewGotItOutcome,
 } from "@/lib/dates";
 import { useMistakes } from "@/lib/MistakesContext";
@@ -21,15 +28,17 @@ interface QueueSnapshotItem {
   diffDays: number;
 }
 
+type ReviewActionSaving = ReviewResult | "mark_done" | null;
+
 export default function ReviewPage() {
-  const { mistakes, reviewMistake } = useMistakes();
+  const { mistakes, reviewMistake, markMistakeDone } = useMistakes();
   const { subjects } = useSubjects();
 
   const [ready, setReady] = useState(false);
   const [queueItems, setQueueItems] = useState<QueueSnapshotItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [savingResult, setSavingResult] = useState<ReviewResult | null>(null);
+  const [savingResult, setSavingResult] = useState<ReviewActionSaving>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -101,6 +110,33 @@ export default function ReviewPage() {
       setStillConfusedCount((prev) => prev + 1);
     }
 
+    setRevealed(false);
+    setCurrentIndex((prev) => prev + 1);
+
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = setTimeout(() => {
+      setIsTransitioning(false);
+    }, 250);
+  }
+
+  async function handleMarkDone() {
+    if (!currentMistake || savingResult !== null || isTransitioning) return;
+
+    setSavingResult("mark_done");
+    setSaveError(null);
+
+    const response = await markMistakeDone(currentMistake.id);
+    setSavingResult(null);
+
+    if (!response.ok) {
+      setSaveError(response.message);
+      return;
+    }
+
+    setIsTransitioning(true);
+    setCompletedCount((prev) => prev + 1);
     setRevealed(false);
     setCurrentIndex((prev) => prev + 1);
 
@@ -260,6 +296,14 @@ export default function ReviewPage() {
               : `Comes back in ${gotItPreview.gapDays} days`;
 
           const progressPct = ((currentIndex + 1) / queueItems.length) * 100;
+          const planInfo = getPlanInfo(currentMistake);
+          const endsLabel =
+            planInfo.daysLeft === 0
+              ? "ends today"
+              : planInfo.daysLeft === 1
+                ? "ends in 1 day"
+                : `ends in ${planInfo.daysLeft} days`;
+          const planSummaryLine = `Plan day ${planInfo.dayNumber} of ${planInfo.totalDays} · ${endsLabel}`;
 
           return (
             <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr] lg:items-start">
@@ -369,6 +413,28 @@ export default function ReviewPage() {
                       </div>
                     )}
 
+                    <div className="flex flex-col items-start gap-1.5 border-t border-line pt-4">
+                      <button
+                        type="button"
+                        disabled={savingResult !== null || isTransitioning}
+                        onClick={() => void handleMarkDone()}
+                        className="inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-success-text/50 hover:bg-success-tint hover:text-success-text disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        {savingResult === "mark_done" ? (
+                          <Loader2
+                            className="h-4 w-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>Mark as done</span>
+                      </button>
+                      <p className="text-xs text-muted">
+                        I have mastered this. It moves to Completed.
+                      </p>
+                    </div>
+
                     {/* Answer buttons: fixed above 64px bottom bar on phone, inline in card on tablet/laptop */}
                     <div className="fixed inset-x-0 bottom-[64px] z-20 bg-app/95 px-4 pt-2 pb-3 backdrop-blur-xs sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:pt-2 sm:backdrop-blur-none">
                       <div className="grid grid-cols-2 gap-3">
@@ -440,6 +506,10 @@ export default function ReviewPage() {
                     </div>
                   </motion.section>
                 </AnimatePresence>
+
+                <p className="px-1 text-xs text-muted lg:hidden">
+                  {planSummaryLine}
+                </p>
               </div>
 
               {/* Right column: sticky "This session" card */}
@@ -480,6 +550,7 @@ export default function ReviewPage() {
                     Reviewed {currentMistake.reviewCount}{" "}
                     {currentMistake.reviewCount === 1 ? "time" : "times"} before
                   </p>
+                  <p className="hidden lg:block">{planSummaryLine}</p>
                   <p>Plan ends on {formatDateKey(currentMistake.planEndDate)}</p>
                 </div>
               </aside>

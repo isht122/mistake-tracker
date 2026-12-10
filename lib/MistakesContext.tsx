@@ -67,6 +67,8 @@ type UpdateMistakeResult =
 
 type DeleteMistakeResult = { ok: true } | { ok: false; message: string };
 
+type StatusMutationResult = { ok: true } | { ok: false; message: string };
+
 interface MistakesContextValue {
   mistakes: Mistake[];
   loading: boolean;
@@ -82,6 +84,8 @@ interface MistakesContextValue {
     id: string,
     result: ReviewResult,
   ) => Promise<ReviewMistakeResult>;
+  markMistakeDone: (id: string) => Promise<StatusMutationResult>;
+  reopenMistake: (id: string) => Promise<StatusMutationResult>;
   removeMistakesOfSubject: (subjectId: string) => void;
   clearAllMistakes: () => void;
 }
@@ -520,6 +524,97 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function markMistakeDone(id: string): Promise<StatusMutationResult> {
+    const currentUserId = user?.id;
+    const supabase = getSupabaseBrowserClient();
+    const target = mistakes.find((m) => m.id === id);
+
+    if (!currentUserId || !supabase || !target) {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("mistakes")
+        .update({ status: "completed" })
+        .eq("id", id)
+        .eq("user_id", currentUserId)
+        .select("*")
+        .single();
+
+      if (isStale(currentUserId) || error || !data) {
+        return {
+          ok: false,
+          message: "Could not save. Please check your internet and try again.",
+        };
+      }
+
+      const updatedMistake = mapDbRowToMistake(data as DbMistakeRow);
+      setMistakes((prev) =>
+        prev.map((m) => (m.id === id ? updatedMistake : m)),
+      );
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+  }
+
+  async function reopenMistake(id: string): Promise<StatusMutationResult> {
+    const currentUserId = user?.id;
+    const supabase = getSupabaseBrowserClient();
+    const target = mistakes.find((m) => m.id === id);
+
+    if (!currentUserId || !supabase || !target) {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+
+    const now = new Date();
+    const gapDays = gapToDays(target.planGap);
+    const nextReviewDate = addDaysToDateKey(gapDays, now);
+    const planEndDate = calculatePlanEndDateKey(now, target.planDuration);
+
+    try {
+      const { data, error } = await supabase
+        .from("mistakes")
+        .update({
+          status: "active",
+          next_review_date: nextReviewDate,
+          plan_end_date: planEndDate,
+        })
+        .eq("id", id)
+        .eq("user_id", currentUserId)
+        .select("*")
+        .single();
+
+      if (isStale(currentUserId) || error || !data) {
+        return {
+          ok: false,
+          message: "Could not save. Please check your internet and try again.",
+        };
+      }
+
+      const updatedMistake = mapDbRowToMistake(data as DbMistakeRow);
+      setMistakes((prev) =>
+        prev.map((m) => (m.id === id ? updatedMistake : m)),
+      );
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message: "Could not save. Please check your internet and try again.",
+      };
+    }
+  }
+
   function removeMistakesOfSubject(subjectId: string) {
     setMistakes((prev) => prev.filter((m) => m.subjectId !== subjectId));
   }
@@ -539,6 +634,8 @@ export function MistakesProvider({ children }: { children: ReactNode }) {
         updateMistake,
         deleteMistake,
         reviewMistake,
+        markMistakeDone,
+        reopenMistake,
         removeMistakesOfSubject,
         clearAllMistakes,
       }}

@@ -5,9 +5,12 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronUp,
+  Loader2,
   Pencil,
+  RotateCcw,
   Search,
   Trash2,
   X,
@@ -18,7 +21,12 @@ import EditMistakeDialog from "@/components/EditMistakeDialog";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import PhotoThumb from "@/components/PhotoThumb";
 import SuccessMessage from "@/components/SuccessMessage";
-import { diffDaysFromToday, formatShortDate } from "@/lib/dates";
+import {
+  diffDaysFromToday,
+  formatShortDate,
+  gapToDays,
+  getPlanInfo,
+} from "@/lib/dates";
 import { useMistakes } from "@/lib/MistakesContext";
 import { useSubjects } from "@/lib/SubjectsContext";
 import { MISTAKE_REASONS, type Mistake } from "@/lib/types";
@@ -32,7 +40,7 @@ export default function SubjectDetailPage() {
     typeof params?.subjectId === "string" ? params.subjectId : "";
 
   const { subjects } = useSubjects();
-  const { mistakes } = useMistakes();
+  const { mistakes, markMistakeDone, reopenMistake } = useMistakes();
 
   const [ready, setReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -43,6 +51,10 @@ export default function SubjectDetailPage() {
   const [editingMistake, setEditingMistake] = useState<Mistake | null>(null);
   const [deletingMistake, setDeletingMistake] = useState<Mistake | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [savingActionById, setSavingActionById] = useState<
+    Record<string, "done" | "reopen">
+  >({});
+  const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,6 +102,63 @@ export default function SubjectDetailPage() {
     setSearchQuery("");
     setStatusFilter("all");
     setReasonFilter("all");
+  }
+
+  async function handleMarkDone(mistake: Mistake) {
+    if (savingActionById[mistake.id]) return;
+
+    setCardErrors((prev) => {
+      if (!prev[mistake.id]) return prev;
+      const next = { ...prev };
+      delete next[mistake.id];
+      return next;
+    });
+    setSavingActionById((prev) => ({ ...prev, [mistake.id]: "done" }));
+
+    const result = await markMistakeDone(mistake.id);
+
+    setSavingActionById((prev) => {
+      const next = { ...prev };
+      delete next[mistake.id];
+      return next;
+    });
+
+    if (!result.ok) {
+      setCardErrors((prev) => ({ ...prev, [mistake.id]: result.message }));
+      return;
+    }
+
+    triggerToast("Moved to Completed");
+  }
+
+  async function handleReopen(mistake: Mistake) {
+    if (savingActionById[mistake.id]) return;
+
+    setCardErrors((prev) => {
+      if (!prev[mistake.id]) return prev;
+      const next = { ...prev };
+      delete next[mistake.id];
+      return next;
+    });
+    setSavingActionById((prev) => ({ ...prev, [mistake.id]: "reopen" }));
+
+    const result = await reopenMistake(mistake.id);
+
+    setSavingActionById((prev) => {
+      const next = { ...prev };
+      delete next[mistake.id];
+      return next;
+    });
+
+    if (!result.ok) {
+      setCardErrors((prev) => ({ ...prev, [mistake.id]: result.message }));
+      return;
+    }
+
+    const gapDays = gapToDays(mistake.planGap);
+    triggerToast(
+      `Reopened. Next review in ${gapDays} ${gapDays === 1 ? "day" : "days"}`,
+    );
   }
 
   const subject = subjects.find((s) => s.id === subjectId);
@@ -324,6 +393,16 @@ export default function SubjectDetailPage() {
                 const addedShortDate = ready
                   ? formatShortDate(mistake.createdAt)
                   : "";
+                const planInfo =
+                  ready && mistake.status === "active"
+                    ? getPlanInfo(mistake)
+                    : null;
+                const planProgressPct = planInfo
+                  ? Math.round((planInfo.dayNumber / planInfo.totalDays) * 100)
+                  : 0;
+                const savingAction = savingActionById[mistake.id];
+                const isSavingCard = Boolean(savingAction);
+                const cardError = cardErrors[mistake.id];
 
                 return (
                   <article
@@ -410,24 +489,93 @@ export default function SubjectDetailPage() {
                       Reviewed {mistake.reviewCount}{" "}
                       {mistake.reviewCount === 1 ? "time" : "times"}
                       {addedShortDate ? ` · Added ${addedShortDate}` : ""}
+                      {mistake.status === "completed"
+                        ? " · Completed"
+                        : planInfo
+                          ? ` · Plan day ${planInfo.dayNumber} of ${planInfo.totalDays}`
+                          : ""}
                     </p>
 
-                    <div className="flex items-center gap-2 border-t border-line pt-3">
+                    {mistake.status === "active" && planInfo && (
+                      <div
+                        aria-label={`Plan day ${planInfo.dayNumber} of ${planInfo.totalDays}`}
+                        className="h-[4px] w-full overflow-hidden rounded-full bg-surface-2"
+                      >
+                        <div
+                          className="h-full rounded-full bg-brand"
+                          style={{ width: `${planProgressPct}%` }}
+                        />
+                      </div>
+                    )}
+
+                    {cardError && (
+                      <p
+                        role="alert"
+                        className="rounded-[12px] bg-danger-tint px-3 py-2 text-xs font-medium text-danger-text"
+                      >
+                        {cardError}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
                       <button
                         type="button"
+                        disabled={isSavingCard}
                         onClick={() => setEditingMistake(mistake)}
                         aria-label="Edit mistake"
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-brand-text/40 hover:bg-app"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-brand-text/40 hover:bg-app disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                         <span>Edit</span>
                       </button>
 
+                      {mistake.status === "active" ? (
+                        <button
+                          type="button"
+                          disabled={isSavingCard}
+                          onClick={() => void handleMarkDone(mistake)}
+                          aria-label="Mark mistake as done"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-success-text/40 bg-surface px-3.5 text-sm font-medium text-success-text transition-colors hover:bg-success-tint disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {savingAction === "done" ? (
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          <span>Mark as done</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isSavingCard}
+                          onClick={() => void handleReopen(mistake)}
+                          aria-label="Reopen mistake"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-brand-text/40 bg-surface px-3.5 text-sm font-medium text-brand-text transition-colors hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {savingAction === "reopen" ? (
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <RotateCcw
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>Reopen</span>
+                        </button>
+                      )}
+
                       <button
                         type="button"
+                        disabled={isSavingCard}
                         onClick={() => setDeletingMistake(mistake)}
                         aria-label="Delete mistake"
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-sm font-medium text-danger-text transition-colors hover:bg-danger-tint"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-sm font-medium text-danger-text transition-colors hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                         <span>Delete</span>

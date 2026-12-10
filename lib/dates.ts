@@ -173,3 +173,39 @@ export function getWeekStartDateKey(date: Date): string {
   );
   return toLocalDateKey(monday);
 }
+
+export function getPlanInfo(
+  mistake: Pick<Mistake, "createdAt" | "planEndDate">,
+  today: Date = new Date(),
+): { totalDays: number; dayNumber: number; daysLeft: number } {
+  const createdParsed = new Date(mistake.createdAt);
+  const createdBase = Number.isNaN(createdParsed.getTime())
+    ? today
+    : createdParsed;
+  const createdUtc = Date.UTC(
+    createdBase.getFullYear(),
+    createdBase.getMonth(),
+    createdBase.getDate(),
+  );
+
+  const endDate = parseLocalDateKey(mistake.planEndDate);
+  const endUtc = Date.UTC(
+    endDate.getFullYear(),
+    endDate.getMonth(),
+    endDate.getDate(),
+  );
+
+  const todayUtc = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+
+  const rawTotalDays = Math.round((endUtc - createdUtc) / MS_PER_DAY);
+  const totalDays = Math.max(1, rawTotalDays);
+  const daysSinceCreated = Math.round((todayUtc - createdUtc) / MS_PER_DAY);
+  const dayNumber = Math.min(totalDays, Math.max(1, daysSinceCreated + 1));
+  const daysLeft = Math.max(0, Math.round((endUtc - todayUtc) / MS_PER_DAY));
+
+  return { totalDays, dayNumber, daysLeft };
+}
