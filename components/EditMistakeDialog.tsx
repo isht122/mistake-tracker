@@ -227,19 +227,19 @@ export default function EditMistakeDialog({
               onClose();
             }
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1E1B4B]/40 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_8px_32px_rgba(30,27,75,0.16)] sm:max-w-[560px] sm:rounded-[16px]"
+            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-card sm:max-w-[560px] sm:rounded-[16px]"
           >
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
               <h2
                 id="edit-mistake-title"
-                className="text-lg font-semibold text-[#1E1B4B]"
+                className="text-lg font-semibold text-ink"
               >
                 Edit mistake
               </h2>
@@ -250,7 +250,7 @@ export default function EditMistakeDialog({
                 disabled={saving}
                 onClick={onClose}
                 aria-label="Close edit dialog"
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -267,7 +267,7 @@ export default function EditMistakeDialog({
                 <div>
                   <label
                     htmlFor="edit-mistake-subject"
-                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    className="mb-1.5 block text-sm font-medium text-ink"
                   >
                     Subject
                   </label>
@@ -278,7 +278,7 @@ export default function EditMistakeDialog({
                       setSubjectId(e.target.value);
                       if (error) setError(null);
                     }}
-                    className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
+                    className="h-[48px] w-full rounded-[12px] border border-line bg-surface px-3.5 text-base text-ink focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60"
                   >
                     {subjects.map((subject) => (
                       <option key={subject.id} value={subject.id}>
@@ -291,7 +291,7 @@ export default function EditMistakeDialog({
                 <div>
                   <label
                     htmlFor="edit-what-went-wrong"
-                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    className="mb-1.5 block text-sm font-medium text-ink"
                   >
                     What went wrong?
                   </label>
@@ -304,15 +304,13 @@ export default function EditMistakeDialog({
                       setText(e.target.value);
                       if (error) setError(null);
                     }}
-                    className="min-h-[112px] w-full resize-y rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-base text-[#1E1B4B] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
+                    className="min-h-[112px] w-full resize-y rounded-[12px] border border-line bg-surface px-3.5 py-3 text-base text-ink focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
                 {/* Photo section */}
                 <div>
-                  <p className="mb-1.5 text-sm font-medium text-[#1E1B4B]">
-                    Photo
-                  </p>
+                  <p className="mb-1.5 text-sm font-medium text-ink">Photo</p>
 
                   <input
                     ref={fileInputRef}
@@ -324,7 +322,7 @@ export default function EditMistakeDialog({
                   />
 
                   {compressingPhoto ? (
-                    <div className="flex h-[96px] w-full items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] text-xs font-medium text-[#4338CA]">
+                    <div className="flex h-[96px] w-full items-center justify-center gap-2 rounded-[12px] border border-dashed border-line bg-app text-xs font-medium text-brand-text">
                       <Loader2
                         className="h-4 w-4 animate-spin"
                         aria-hidden="true"
@@ -333,7 +331,7 @@ export default function EditMistakeDialog({
                     </div>
                   ) : newPhotoPreviewUrl ? (
                     <div className="flex items-center gap-3">
-                      <div className="h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF]">
+                      <div className="h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[12px] border border-line bg-app">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={newPhotoPreviewUrl}
@@ -345,7 +343,7 @@ export default function EditMistakeDialog({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-line bg-surface px-3.5 text-sm font-medium text-ink hover:border-brand-text/40 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Replace
                         </button>
@@ -357,21 +355,21 @@ export default function EditMistakeDialog({
                               setMarkedRemovePhoto(true);
                             }
                           }}
-                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-danger-text hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Remove
                         </button>
                       </div>
                     </div>
                   ) : mistake.photoPath && markedRemovePhoto ? (
-                    <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] px-3.5 py-2">
-                      <p className="text-sm text-[#6B7280]">
+                    <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-line bg-app px-3.5 py-2">
+                      <p className="text-sm text-muted">
                         Photo will be removed
                       </p>
                       <button
                         type="button"
                         onClick={() => setMarkedRemovePhoto(false)}
-                        className="min-h-[44px] cursor-pointer px-2 text-sm font-semibold text-[#4338CA] hover:text-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-[44px] cursor-pointer px-2 text-sm font-semibold text-brand-text hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Undo
                       </button>
@@ -387,14 +385,14 @@ export default function EditMistakeDialog({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="min-h-[44px] cursor-pointer rounded-[12px] border border-line bg-surface px-3.5 text-sm font-medium text-ink hover:border-brand-text/40 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Replace
                         </button>
                         <button
                           type="button"
                           onClick={() => setMarkedRemovePhoto(true)}
-                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="min-h-[44px] cursor-pointer rounded-[12px] px-3.5 text-sm font-medium text-danger-text hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Remove
                         </button>
@@ -404,7 +402,7 @@ export default function EditMistakeDialog({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex h-[96px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex h-[96px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-line bg-app px-3 text-xs font-medium text-brand-text transition-colors hover:border-brand-text disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <Camera className="h-5 w-5" aria-hidden="true" />
                       <span>Add photo</span>
@@ -414,7 +412,7 @@ export default function EditMistakeDialog({
                   {photoError && (
                     <p
                       role="alert"
-                      className="mt-2 text-xs font-medium text-[#DC2626]"
+                      className="mt-2 text-xs font-medium text-danger-text"
                     >
                       {photoError}
                     </p>
@@ -424,7 +422,7 @@ export default function EditMistakeDialog({
                 <div>
                   <label
                     htmlFor="edit-correct-answer"
-                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    className="mb-1.5 block text-sm font-medium text-ink"
                   >
                     Correct answer
                   </label>
@@ -438,14 +436,12 @@ export default function EditMistakeDialog({
                       if (error) setError(null);
                     }}
                     placeholder="What should it be?"
-                    className="min-h-[84px] w-full resize-y rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
+                    className="min-h-[84px] w-full resize-y rounded-[12px] border border-line bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-[#1E1B4B]">
-                    Reason
-                  </p>
+                  <p className="mb-2 text-sm font-medium text-ink">Reason</p>
                   <div className="grid grid-cols-2 gap-2">
                     {MISTAKE_REASONS.map((option) => {
                       const isSelected = reason === option;
@@ -462,8 +458,8 @@ export default function EditMistakeDialog({
                           aria-pressed={isSelected}
                           className={`min-h-[48px] cursor-pointer rounded-[12px] border px-3 py-2 text-center text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             isSelected
-                              ? "border-[#4338CA] bg-[#4338CA] text-[#FFFFFF]"
-                              : "border-[#E5E7EB] bg-[#FFFFFF] text-[#1E1B4B] hover:border-[#4338CA]/40"
+                              ? "border-brand bg-brand text-white"
+                              : "border-line bg-surface text-ink hover:border-brand-text/40"
                           }`}
                         >
                           {option}
@@ -473,16 +469,16 @@ export default function EditMistakeDialog({
                   </div>
                 </div>
 
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-muted">
                   The review plan and review dates stay the same.
                 </p>
               </fieldset>
 
-              <div className="border-t border-[#E5E7EB] p-4 sm:px-6">
+              <div className="border-t border-line p-4 sm:px-6">
                 {error && (
                   <p
                     role="alert"
-                    className="mb-3 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+                    className="mb-3 rounded-[12px] border border-danger-line bg-danger-tint px-3.5 py-2.5 text-xs font-medium text-danger-text"
                   >
                     {error}
                   </p>
@@ -492,7 +488,7 @@ export default function EditMistakeDialog({
                   <button
                     type="submit"
                     disabled={!canSave}
-                    className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#4338CA] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
+                    className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
                   >
                     {saving ? (
                       <Loader2
@@ -508,7 +504,7 @@ export default function EditMistakeDialog({
                     type="button"
                     disabled={saving}
                     onClick={onClose}
-                    className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-5 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface px-5 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   >
                     Cancel
                   </button>

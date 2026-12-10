@@ -162,14 +162,14 @@ export default function AddMistakeForm({
     <>
       <form onSubmit={(e) => void handleSave(e)} className="w-full min-w-0">
         <fieldset disabled={saving} className="min-w-0 space-y-4">
-          <section className="w-full space-y-5 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] lg:p-6">
+          <section className="w-full space-y-5 rounded-[16px] border border-line bg-surface p-4 shadow-card lg:p-6">
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-[#1E1B4B]">Subject</p>
+                <p className="text-sm font-medium text-ink">Subject</p>
                 <button
                   type="button"
                   onClick={() => setIsManageOpen(true)}
-                  className="inline-flex min-h-[48px] cursor-pointer items-center px-2 text-sm font-medium text-[#4338CA] hover:text-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[48px] cursor-pointer items-center px-2 text-sm font-medium text-brand-text hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Manage
                 </button>
@@ -186,7 +186,7 @@ export default function AddMistakeForm({
             <div>
               <label
                 htmlFor="what-went-wrong"
-                className="mb-2 block text-sm font-medium text-[#1E1B4B]"
+                className="mb-2 block text-sm font-medium text-ink"
               >
                 What went wrong?
               </label>
@@ -201,7 +201,7 @@ export default function AddMistakeForm({
                     if (saveError) setSaveError(null);
                   }}
                   placeholder="Write down the mistake..."
-                  className="min-h-[120px] w-full flex-1 resize-y rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none disabled:opacity-60 sm:min-h-[176px]"
+                  className="min-h-[120px] w-full flex-1 resize-y rounded-[12px] border border-line bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60 sm:min-h-[176px]"
                 />
 
                 <input
@@ -214,7 +214,7 @@ export default function AddMistakeForm({
                 />
 
                 {compressingPhoto ? (
-                  <div className="flex h-[96px] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] sm:h-auto sm:min-h-[176px] sm:w-[160px]">
+                  <div className="flex h-[96px] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-line bg-app px-3 text-xs font-medium text-brand-text sm:h-auto sm:min-h-[176px] sm:w-[160px]">
                     <Loader2
                       className="h-5 w-5 animate-spin"
                       aria-hidden="true"
@@ -224,7 +224,7 @@ export default function AddMistakeForm({
                     </span>
                   </div>
                 ) : photoPreviewUrl ? (
-                  <div className="relative h-[96px] w-full shrink-0 overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] sm:h-auto sm:min-h-[176px] sm:w-[160px]">
+                  <div className="relative h-[96px] w-full shrink-0 overflow-hidden rounded-[12px] border border-line bg-app sm:h-auto sm:min-h-[176px] sm:w-[160px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photoPreviewUrl}
@@ -237,7 +237,7 @@ export default function AddMistakeForm({
                       aria-label="Remove photo"
                       className="absolute top-0 right-0 flex h-[44px] w-[44px] cursor-pointer items-start justify-end p-1.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1E1B4B]/80 text-[#FFFFFF]">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white">
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </button>
@@ -248,7 +248,7 @@ export default function AddMistakeForm({
                     whileTap={saving ? undefined : { scale: 0.97 }}
                     transition={{ duration: 0.1 }}
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex h-[96px] w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[#E5E7EB] bg-[#F8F7FF] px-3 text-xs font-medium text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60 sm:h-auto sm:min-h-[176px] sm:w-[160px]"
+                    className="flex h-[96px] w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-line bg-app px-3 text-xs font-medium text-brand-text transition-colors hover:border-brand-text disabled:cursor-not-allowed disabled:opacity-60 sm:h-auto sm:min-h-[176px] sm:w-[160px]"
                   >
                     <Camera className="h-5 w-5" aria-hidden="true" />
                     <span className="text-center leading-tight">Add photo</span>
@@ -259,21 +259,21 @@ export default function AddMistakeForm({
               {photoError && (
                 <p
                   role="alert"
-                  className="mt-2 text-xs font-medium text-[#DC2626]"
+                  className="mt-2 text-xs font-medium text-danger-text"
                 >
                   {photoError}
                 </p>
               )}
             </div>
 
-            <div className="border-t border-[#E5E7EB] pt-2">
+            <div className="border-t border-line pt-2">
               <motion.button
                 type="button"
                 whileTap={saving ? undefined : { scale: 0.98 }}
                 transition={{ duration: 0.1 }}
                 onClick={() => setShowMoreDetails((prev) => !prev)}
                 aria-expanded={showMoreDetails}
-                className="flex min-h-[48px] w-full cursor-pointer items-center justify-between text-sm font-medium text-[#4338CA] hover:text-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-between text-sm font-medium text-brand-text hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>Add more details</span>
                 {showMoreDetails ? (
@@ -288,7 +288,7 @@ export default function AddMistakeForm({
                   <div>
                     <label
                       htmlFor="correct-answer"
-                      className="mb-2 block text-sm font-medium text-[#1E1B4B]"
+                      className="mb-2 block text-sm font-medium text-ink"
                     >
                       Correct answer
                     </label>
@@ -302,14 +302,12 @@ export default function AddMistakeForm({
                         if (saveError) setSaveError(null);
                       }}
                       placeholder="What should it be?"
-                      className="min-h-[64px] w-full resize-y rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-3 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
+                      className="min-h-[64px] w-full resize-y rounded-[12px] border border-line bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60"
                     />
                   </div>
 
                   <div>
-                    <p className="mb-2 text-sm font-medium text-[#1E1B4B]">
-                      Reason
-                    </p>
+                    <p className="mb-2 text-sm font-medium text-ink">Reason</p>
                     <div className="grid grid-cols-2 gap-2">
                       {MISTAKE_REASONS.map((option) => {
                         const isSelected = reason === option;
@@ -328,8 +326,8 @@ export default function AddMistakeForm({
                             aria-pressed={isSelected}
                             className={`min-h-[48px] cursor-pointer rounded-[12px] border px-3 py-2 text-center text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                               isSelected
-                                ? "border-[#4338CA] bg-[#4338CA] text-[#FFFFFF]"
-                                : "border-[#E5E7EB] bg-[#FFFFFF] text-[#1E1B4B] hover:border-[#4338CA]/40"
+                                ? "border-brand bg-brand text-white"
+                                : "border-line bg-surface text-ink hover:border-brand-text/40"
                             }`}
                           >
                             {option}
@@ -345,11 +343,11 @@ export default function AddMistakeForm({
 
           <ReviewPlanPicker plan={reviewPlan} onChange={setReviewPlan} />
 
-          <div className="fixed inset-x-0 bottom-[64px] z-20 bg-[#F8F7FF]/95 px-4 pt-2 pb-3 backdrop-blur-xs sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:pt-1 sm:backdrop-blur-none">
+          <div className="fixed inset-x-0 bottom-[64px] z-20 bg-app/95 px-4 pt-2 pb-3 backdrop-blur-xs sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:pt-1 sm:backdrop-blur-none">
             {saveError && (
               <p
                 role="alert"
-                className="mb-2 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+                className="mb-2 rounded-[12px] border border-danger-line bg-danger-tint px-3.5 py-2.5 text-xs font-medium text-danger-text"
               >
                 {saveError}
               </p>
@@ -360,10 +358,10 @@ export default function AddMistakeForm({
               disabled={!canSave}
               whileTap={canSave ? { scale: 0.98 } : undefined}
               transition={{ duration: 0.1 }}
-              className={`flex h-[56px] w-full items-center justify-center rounded-[12px] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors ${
+              className={`flex h-[56px] w-full items-center justify-center rounded-[12px] text-base font-semibold text-white shadow-card transition-colors ${
                 canSave
-                  ? "cursor-pointer bg-[#4338CA] hover:bg-[#3730A3]"
-                  : "cursor-not-allowed bg-[#4338CA]/40 shadow-none"
+                  ? "cursor-pointer bg-brand hover:bg-brand-hover"
+                  : "cursor-not-allowed bg-brand/40 shadow-none"
               }`}
             >
               {saving ? (

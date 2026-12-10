@@ -107,19 +107,19 @@ export default function DeleteMistakeDialog({
               onClose();
             }
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1E1B4B]/40 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_8px_32px_rgba(30,27,75,0.16)] sm:max-w-[420px] sm:rounded-[16px]"
+            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-card sm:max-w-[420px] sm:rounded-[16px]"
           >
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
               <h2
                 id="delete-mistake-title"
-                className="text-lg font-semibold text-[#1E1B4B]"
+                className="text-lg font-semibold text-ink"
               >
                 Delete this mistake?
               </h2>
@@ -130,21 +130,21 @@ export default function DeleteMistakeDialog({
                 disabled={deleting}
                 onClick={onClose}
                 aria-label="Close delete dialog"
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-4 p-4 sm:p-6">
-              <p className="line-clamp-2 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-3 text-sm text-[#1E1B4B]">
+              <p className="line-clamp-2 rounded-[12px] border border-line bg-app p-3 text-sm text-ink">
                 {mistake.text}
               </p>
 
-              <p className="text-sm text-[#6B7280]">This cannot be undone.</p>
+              <p className="text-sm text-muted">This cannot be undone.</p>
 
               {error && (
-                <p role="alert" className="text-xs font-medium text-[#DC2626]">
+                <p role="alert" className="text-xs font-medium text-danger-text">
                   {error}
                 </p>
               )}
@@ -154,7 +154,7 @@ export default function DeleteMistakeDialog({
                   type="button"
                   disabled={deleting}
                   onClick={() => void handleConfirmDelete()}
-                  className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#DC2626] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
+                  className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-danger-solid px-5 text-sm font-semibold text-white transition-colors hover:bg-danger-solid-hover disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
                 >
                   {deleting ? (
                     <Loader2
@@ -170,7 +170,7 @@ export default function DeleteMistakeDialog({
                   type="button"
                   disabled={deleting}
                   onClick={onClose}
-                  className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-5 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  className="flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface px-5 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   Cancel
                 </button>

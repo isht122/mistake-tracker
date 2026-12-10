@@ -97,13 +97,13 @@ export default function SubjectDetailPage() {
   if (!subject) {
     return (
       <AppShell title="Subjects">
-        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-12">
-          <p className="text-base font-medium text-[#1E1B4B]">
+        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-line bg-surface p-8 text-center shadow-card sm:p-12">
+          <p className="text-base font-medium text-ink">
             This subject was not found.
           </p>
           <Link
             href="/subjects"
-            className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#4338CA] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3730A3]"
+            className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Back to subjects
           </Link>
@@ -155,7 +155,7 @@ export default function SubjectDetailPage() {
     <div className="min-w-0">
       <Link
         href="/subjects"
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#4338CA] hover:text-[#3730A3]"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-brand-text hover:text-brand-hover"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Subjects</span>
@@ -167,12 +167,12 @@ export default function SubjectDetailPage() {
           className="h-3.5 w-3.5 shrink-0 rounded-full"
           style={{ backgroundColor: subject.color }}
         />
-        <h1 className="truncate text-2xl font-bold tracking-tight text-[#1E1B4B]">
+        <h1 className="truncate text-2xl font-bold tracking-tight text-ink">
           {subject.name}
         </h1>
       </div>
 
-      <p className="mt-1 text-sm text-[#6B7280]">
+      <p className="mt-1 text-sm text-muted">
         {subjectMistakes.length}{" "}
         {subjectMistakes.length === 1 ? "mistake" : "mistakes"}
       </p>
@@ -182,13 +182,13 @@ export default function SubjectDetailPage() {
   return (
     <AppShell title={subject.name} customHeader={customHeader}>
       {subjectMistakes.length === 0 ? (
-        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-12">
-          <p className="text-base font-medium text-[#1E1B4B]">
+        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-line bg-surface p-8 text-center shadow-card sm:p-12">
+          <p className="text-base font-medium text-ink">
             No mistakes in this subject yet.
           </p>
           <Link
             href="/add"
-            className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#4338CA] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3730A3]"
+            className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Add a mistake
           </Link>
@@ -200,7 +200,7 @@ export default function SubjectDetailPage() {
             {/* Search box */}
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B7280]"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
                 aria-hidden="true"
               />
               <input
@@ -209,14 +209,14 @@ export default function SubjectDetailPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search mistakes"
                 aria-label="Search mistakes"
-                className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-11 pl-10 text-sm text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                className="h-[48px] w-full rounded-[12px] border border-line bg-surface pr-11 pl-10 text-sm text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute top-0 right-0 flex h-[48px] w-[44px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
+                  className="absolute top-0 right-0 flex h-[48px] w-[44px] cursor-pointer items-center justify-center text-muted hover:text-ink"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -228,7 +228,7 @@ export default function SubjectDetailPage() {
               <div
                 role="tablist"
                 aria-label="Status filter"
-                className="grid h-[48px] grid-cols-3 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] p-1"
+                className="grid h-[48px] grid-cols-3 rounded-[12px] border border-line bg-surface p-1"
               >
                 {(
                   [
@@ -247,8 +247,8 @@ export default function SubjectDetailPage() {
                       onClick={() => setStatusFilter(tab.key)}
                       className={`cursor-pointer rounded-[8px] px-3 text-xs transition-colors sm:text-sm ${
                         active
-                          ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
-                          : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+                          ? "bg-brand-tint font-semibold text-brand-text"
+                          : "font-medium text-muted hover:text-ink"
                       }`}
                     >
                       {tab.label}
@@ -264,7 +264,7 @@ export default function SubjectDetailPage() {
                   setReasonFilter(e.target.value as ReasonFilter)
                 }
                 aria-label="Filter by reason"
-                className="h-[48px] rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm text-[#1E1B4B] focus:border-[#4338CA] focus:outline-none"
+                className="h-[48px] rounded-[12px] border border-line bg-surface px-3.5 text-sm text-ink focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
               >
                 <option value="all">All reasons</option>
                 {MISTAKE_REASONS.map((reason) => (
@@ -277,20 +277,20 @@ export default function SubjectDetailPage() {
             </div>
           </div>
 
-          <p className="text-xs font-medium text-[#6B7280]">
+          <p className="text-xs font-medium text-muted">
             Showing {filteredMistakes.length} of {subjectMistakes.length}{" "}
             {subjectMistakes.length === 1 ? "mistake" : "mistakes"}
           </p>
 
           {filteredMistakes.length === 0 ? (
-            <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-12">
-              <p className="text-base font-medium text-[#1E1B4B]">
+            <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-line bg-surface p-8 text-center shadow-card sm:p-12">
+              <p className="text-base font-medium text-ink">
                 No mistakes match your search.
               </p>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] bg-[#4338CA] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3730A3]"
+                className="mt-4 inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
               >
                 Clear filters
               </button>
@@ -301,23 +301,23 @@ export default function SubjectDetailPage() {
                 const isExpanded = expandedIds.has(mistake.id);
 
                 let statusLabel = "";
-                let statusClass = "bg-[#F3F4F6] text-[#6B7280]";
+                let statusClass = "bg-surface-2 text-muted";
 
                 if (mistake.status === "completed") {
                   statusLabel = "Completed";
-                  statusClass = "bg-[#F0FDF4] text-[#16A34A]";
+                  statusClass = "bg-success-tint text-success-text";
                 } else if (ready) {
                   const diffDays = diffDaysFromToday(mistake.nextReviewDate);
                   if (diffDays === 0) {
                     statusLabel = "Due today";
-                    statusClass = "bg-[#EEF2FF] text-[#4338CA]";
+                    statusClass = "bg-brand-tint text-brand-text";
                   } else if (diffDays < 0) {
                     const overdue = Math.abs(diffDays);
                     statusLabel = `Overdue by ${overdue} ${overdue === 1 ? "day" : "days"}`;
-                    statusClass = "bg-[#FEF3C7] text-[#B45309]";
+                    statusClass = "bg-warn-tint text-warn-ink";
                   } else {
                     statusLabel = `Due in ${diffDays} ${diffDays === 1 ? "day" : "days"}`;
-                    statusClass = "bg-[#F3F4F6] text-[#6B7280]";
+                    statusClass = "bg-surface-2 text-muted";
                   }
                 }
 
@@ -328,12 +328,12 @@ export default function SubjectDetailPage() {
                 return (
                   <article
                     key={mistake.id}
-                    className="w-full min-w-0 space-y-3 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-5"
+                    className="w-full min-w-0 space-y-3 rounded-[16px] border border-line bg-surface p-4 shadow-card sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         {mistake.reason && (
-                          <span className="inline-block rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#1E1B4B]">
+                          <span className="inline-block rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink">
                             {mistake.reason}
                           </span>
                         )}
@@ -356,18 +356,15 @@ export default function SubjectDetailPage() {
                         className="flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-2 text-left"
                       >
                         <p
-                          className={`min-w-0 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#1E1B4B] ${
+                          className={`min-w-0 flex-1 whitespace-pre-line text-sm leading-relaxed text-ink ${
                             isExpanded ? "" : "line-clamp-3"
                           }`}
                         >
                           {mistake.text}
                         </p>
-                        <span className="mt-0.5 shrink-0 text-[#6B7280]">
+                        <span className="mt-0.5 shrink-0 text-muted">
                           {isExpanded ? (
-                            <ChevronUp
-                              className="h-4 w-4"
-                              aria-hidden="true"
-                            />
+                            <ChevronUp className="h-4 w-4" aria-hidden="true" />
                           ) : (
                             <ChevronDown
                               className="h-4 w-4"
@@ -398,29 +395,29 @@ export default function SubjectDetailPage() {
                     )}
 
                     {isExpanded && mistake.correctAnswer && (
-                      <div className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] p-3">
-                        <p className="text-xs font-semibold text-[#16A34A]">
+                      <div className="rounded-[12px] border border-success-line bg-success-tint p-3">
+                        <p className="text-xs font-semibold text-success-text">
                           Correct answer
                         </p>
-                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#1E1B4B]">
+                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink">
                           {mistake.correctAnswer}
                         </p>
                       </div>
                     )}
 
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-muted">
                       Review {mistake.planGap} for {mistake.planDuration} ·
                       Reviewed {mistake.reviewCount}{" "}
                       {mistake.reviewCount === 1 ? "time" : "times"}
                       {addedShortDate ? ` · Added ${addedShortDate}` : ""}
                     </p>
 
-                    <div className="flex items-center gap-2 border-t border-[#E5E7EB] pt-3">
+                    <div className="flex items-center gap-2 border-t border-line pt-3">
                       <button
                         type="button"
                         onClick={() => setEditingMistake(mistake)}
                         aria-label="Edit mistake"
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm font-medium text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF]"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-brand-text/40 hover:bg-app"
                       >
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                         <span>Edit</span>
@@ -430,7 +427,7 @@ export default function SubjectDetailPage() {
                         type="button"
                         onClick={() => setDeletingMistake(mistake)}
                         aria-label="Delete mistake"
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-sm font-medium text-[#DC2626] transition-colors hover:bg-[#FEF2F2]"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-sm font-medium text-danger-text transition-colors hover:bg-danger-tint"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                         <span>Delete</span>

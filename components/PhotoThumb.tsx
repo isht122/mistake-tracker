@@ -25,7 +25,7 @@ export default function PhotoThumb({
     if (loading) {
       return (
         <div
-          className={`h-[200px] w-full animate-pulse border border-[#E5E7EB] bg-[#EEF2FF] ${rounded}`}
+          className={`h-[200px] w-full animate-pulse border border-line bg-surface-2 ${rounded}`}
         />
       );
     }
@@ -33,16 +33,16 @@ export default function PhotoThumb({
     if (failed || !url) {
       return (
         <div
-          className={`flex min-h-[96px] w-full flex-col items-center justify-center gap-1 border border-[#E5E7EB] bg-[#F8F7FF] p-4 text-center ${rounded}`}
+          className={`flex min-h-[96px] w-full flex-col items-center justify-center gap-1 border border-line bg-app p-4 text-center ${rounded}`}
         >
-          <p className="text-xs text-[#6B7280]">Photo unavailable</p>
+          <p className="text-xs text-muted">Photo unavailable</p>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               retry();
             }}
-            className="min-h-[36px] cursor-pointer px-2 text-xs font-semibold text-[#4338CA] hover:text-[#3730A3]"
+            className="min-h-[36px] cursor-pointer px-2 text-xs font-semibold text-brand-text hover:text-brand-hover"
           >
             Retry
           </button>
@@ -59,7 +59,7 @@ export default function PhotoThumb({
             onOpen(url);
           }}
           aria-label="Open full photo"
-          className={`block w-full cursor-pointer overflow-hidden border border-[#E5E7EB] bg-[#F8F7FF] ${rounded}`}
+          className={`block w-full cursor-pointer overflow-hidden border border-line bg-app ${rounded}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -75,9 +75,7 @@ export default function PhotoThumb({
     }
 
     return (
-      <div
-        className={`overflow-hidden border border-[#E5E7EB] bg-[#F8F7FF] ${rounded}`}
-      >
+      <div className={`overflow-hidden border border-line bg-app ${rounded}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
@@ -97,7 +95,7 @@ export default function PhotoThumb({
     return (
       <div
         style={sizeStyle}
-        className={`shrink-0 animate-pulse border border-[#E5E7EB] bg-[#EEF2FF] ${rounded}`}
+        className={`shrink-0 animate-pulse border border-line bg-surface-2 ${rounded}`}
       />
     );
   }
@@ -106,9 +104,9 @@ export default function PhotoThumb({
     return (
       <div
         style={sizeStyle}
-        className={`flex shrink-0 flex-col items-center justify-center border border-[#E5E7EB] bg-[#F8F7FF] p-1 text-center ${rounded}`}
+        className={`flex shrink-0 flex-col items-center justify-center border border-line bg-app p-1 text-center ${rounded}`}
       >
-        <span className="text-[9px] leading-tight text-[#6B7280]">
+        <span className="text-[9px] leading-tight text-muted">
           Photo unavailable
         </span>
         <button
@@ -117,7 +115,7 @@ export default function PhotoThumb({
             e.stopPropagation();
             retry();
           }}
-          className="cursor-pointer text-[10px] font-semibold text-[#4338CA] hover:text-[#3730A3]"
+          className="cursor-pointer text-[10px] font-semibold text-brand-text hover:text-brand-hover"
         >
           Retry
         </button>
@@ -135,7 +133,7 @@ export default function PhotoThumb({
           onOpen(url);
         }}
         aria-label="Open full photo"
-        className={`shrink-0 cursor-pointer overflow-hidden border border-[#E5E7EB] bg-[#F8F7FF] ${rounded}`}
+        className={`shrink-0 cursor-pointer overflow-hidden border border-line bg-app ${rounded}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -153,7 +151,7 @@ export default function PhotoThumb({
   return (
     <div
       style={sizeStyle}
-      className={`shrink-0 overflow-hidden border border-[#E5E7EB] bg-[#F8F7FF] ${rounded}`}
+      className={`shrink-0 overflow-hidden border border-line bg-app ${rounded}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

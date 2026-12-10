@@ -122,23 +122,23 @@ export default function ReviewPage() {
           aria-busy="true"
           className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]"
         >
-          <div className="h-[320px] w-full animate-pulse rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6" />
-          <div className="h-[200px] w-full animate-pulse rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6" />
+          <div className="h-[320px] w-full animate-pulse rounded-[16px] border border-line bg-surface p-6" />
+          <div className="h-[200px] w-full animate-pulse rounded-[16px] border border-line bg-surface p-6" />
         </div>
       ) : queueItems.length === 0 ? (
-        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-12">
+        <section className="flex w-full flex-col items-center justify-center rounded-[16px] border border-line bg-surface p-8 text-center shadow-card sm:p-12">
           {mistakes.length === 0 ? (
             <>
               <BookOpen
-                className="h-11 w-11 text-[#4338CA]"
+                className="h-11 w-11 text-brand-text"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-semibold text-[#1E1B4B]">
+              <h2 className="mt-4 text-lg font-semibold text-ink">
                 No mistakes yet. Add your first one.
               </h2>
               <Link
                 href="/add"
-                className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#4338CA] px-6 text-sm font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3]"
+                className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-brand px-6 text-sm font-semibold text-white shadow-card transition-colors hover:bg-brand-hover"
               >
                 Add mistake
               </Link>
@@ -146,15 +146,15 @@ export default function ReviewPage() {
           ) : (
             <>
               <CheckCircle2
-                className="h-11 w-11 text-[#16A34A]"
+                className="h-11 w-11 text-success-text"
                 aria-hidden="true"
               />
-              <h2 className="mt-4 text-lg font-semibold text-[#1E1B4B]">
+              <h2 className="mt-4 text-lg font-semibold text-ink">
                 All caught up! Nothing to review today.
               </h2>
               <Link
                 href="/"
-                className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#4338CA] px-6 text-sm font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3]"
+                className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-brand px-6 text-sm font-semibold text-white shadow-card transition-colors hover:bg-brand-hover"
               >
                 Back to Home
               </Link>
@@ -166,57 +166,55 @@ export default function ReviewPage() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.25 }}
-          className="w-full rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-10"
+          className="w-full rounded-[16px] border border-line bg-surface p-6 text-center shadow-card sm:p-10"
         >
           <motion.div
             initial={{ scale: 0.6, rotate: -12 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 18 }}
-            className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F0FDF4] text-[#16A34A]"
+            className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-tint text-success-text"
           >
             <PartyPopper className="h-8 w-8" aria-hidden="true" />
           </motion.div>
 
-          <h2 className="mt-4 text-2xl font-bold text-[#1E1B4B]">
+          <h2 className="mt-4 text-2xl font-bold text-ink">
             All done for today!
           </h2>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-4">
-              <p className="text-2xl font-bold text-[#1E1B4B]">
+            <div className="rounded-[12px] border border-line bg-app p-4">
+              <p className="text-2xl font-bold text-ink">
                 {gotItCount + stillConfusedCount}
               </p>
-              <p className="mt-1 text-xs font-medium text-[#6B7280]">
-                Reviewed
+              <p className="mt-1 text-xs font-medium text-muted">Reviewed</p>
+            </div>
+
+            <div className="rounded-[12px] border border-line bg-app p-4">
+              <p className="text-2xl font-bold text-success-text">
+                {gotItCount}
               </p>
+              <p className="mt-1 text-xs font-medium text-muted">Got it</p>
             </div>
 
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-4">
-              <p className="text-2xl font-bold text-[#16A34A]">{gotItCount}</p>
-              <p className="mt-1 text-xs font-medium text-[#6B7280]">Got it</p>
-            </div>
-
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-4">
-              <p className="text-2xl font-bold text-[#F59E0B]">
+            <div className="rounded-[12px] border border-line bg-app p-4">
+              <p className="text-2xl font-bold text-warn-text">
                 {stillConfusedCount}
               </p>
-              <p className="mt-1 text-xs font-medium text-[#6B7280]">
+              <p className="mt-1 text-xs font-medium text-muted">
                 Still confused
               </p>
             </div>
 
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-4">
-              <p className="text-2xl font-bold text-[#4338CA]">
+            <div className="rounded-[12px] border border-line bg-app p-4">
+              <p className="text-2xl font-bold text-brand-text">
                 {completedCount}
               </p>
-              <p className="mt-1 text-xs font-medium text-[#6B7280]">
-                Completed
-              </p>
+              <p className="mt-1 text-xs font-medium text-muted">Completed</p>
             </div>
           </div>
 
           {stillConfusedCount > 0 && (
-            <p className="mt-5 text-sm font-medium text-[#6B7280]">
+            <p className="mt-5 text-sm font-medium text-muted">
               {stillConfusedCount}{" "}
               {stillConfusedCount === 1 ? "mistake" : "mistakes"} will come back
               tomorrow.
@@ -226,13 +224,13 @@ export default function ReviewPage() {
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/"
-              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[#4338CA] px-6 text-sm font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-brand px-6 text-sm font-semibold text-white shadow-card transition-colors hover:bg-brand-hover sm:w-auto"
             >
               Back to Home
             </Link>
             <Link
               href="/add"
-              className="inline-flex min-h-[48px] items-center justify-center px-4 text-sm font-medium text-[#4338CA] hover:text-[#3730A3]"
+              className="inline-flex min-h-[48px] items-center justify-center px-4 text-sm font-medium text-brand-text hover:text-brand-hover"
             >
               Add a mistake
             </Link>
@@ -268,14 +266,14 @@ export default function ReviewPage() {
               {/* Left column: progress + flashcard */}
               <div className="w-full min-w-0 space-y-4">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm font-medium text-[#1E1B4B]">
+                  <div className="flex items-center justify-between text-sm font-medium text-ink">
                     <span>
                       {currentIndex + 1} of {queueItems.length}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-line">
                     <motion.div
-                      className="h-full rounded-full bg-[#4338CA]"
+                      className="h-full rounded-full bg-brand"
                       initial={false}
                       animate={{ width: `${progressPct}%` }}
                       transition={{ duration: 0.25 }}
@@ -290,7 +288,7 @@ export default function ReviewPage() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -16 }}
                     transition={{ duration: 0.25 }}
-                    className="w-full space-y-5 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] sm:p-6 lg:p-8"
+                    className="w-full space-y-5 rounded-[16px] border border-line bg-surface p-4 shadow-card sm:p-6 lg:p-8"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
@@ -298,10 +296,11 @@ export default function ReviewPage() {
                           aria-hidden="true"
                           className="h-3 w-3 shrink-0 rounded-full"
                           style={{
-                            backgroundColor: subjectInfo?.color ?? "#4338CA",
+                            backgroundColor:
+                              subjectInfo?.color ?? "var(--brand)",
                           }}
                         />
-                        <span className="truncate text-sm font-semibold text-[#1E1B4B]">
+                        <span className="truncate text-sm font-semibold text-ink">
                           {subjectInfo?.name ?? currentMistake.subjectId}
                         </span>
                       </div>
@@ -309,8 +308,8 @@ export default function ReviewPage() {
                       <span
                         className={`shrink-0 text-xs font-semibold ${
                           currentItem.diffDays < 0
-                            ? "text-[#F59E0B]"
-                            : "text-[#4338CA]"
+                            ? "text-warn-text"
+                            : "text-brand-text"
                         }`}
                       >
                         {dueLabel}
@@ -319,13 +318,13 @@ export default function ReviewPage() {
 
                     {currentMistake.reason && (
                       <div>
-                        <span className="inline-block rounded-full bg-[#F3F4F6] px-3 py-1 text-xs font-medium text-[#1E1B4B]">
+                        <span className="inline-block rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-ink">
                           {currentMistake.reason}
                         </span>
                       </div>
                     )}
 
-                    <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-[#1E1B4B] lg:text-2xl">
+                    <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-ink lg:text-2xl">
                       {currentMistake.text}
                     </p>
 
@@ -348,7 +347,7 @@ export default function ReviewPage() {
                             whileTap={{ scale: 0.98 }}
                             transition={{ duration: 0.1 }}
                             onClick={() => setRevealed(true)}
-                            className="h-[56px] w-full cursor-pointer rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#4338CA] transition-colors hover:border-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="h-[56px] w-full cursor-pointer rounded-[12px] border border-line bg-surface text-sm font-semibold text-brand-text transition-colors hover:border-brand-text disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Show answer
                           </motion.button>
@@ -357,12 +356,12 @@ export default function ReviewPage() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.2 }}
-                            className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] p-4"
+                            className="rounded-[12px] border border-success-line bg-success-tint p-4"
                           >
-                            <p className="text-xs font-semibold text-[#16A34A]">
+                            <p className="text-xs font-semibold text-success-text">
                               Correct answer
                             </p>
-                            <p className="mt-1 whitespace-pre-line text-base leading-relaxed text-[#1E1B4B]">
+                            <p className="mt-1 whitespace-pre-line text-base leading-relaxed text-ink">
                               {currentMistake.correctAnswer}
                             </p>
                           </motion.div>
@@ -371,7 +370,7 @@ export default function ReviewPage() {
                     )}
 
                     {/* Answer buttons: fixed above 64px bottom bar on phone, inline in card on tablet/laptop */}
-                    <div className="fixed inset-x-0 bottom-[64px] z-20 bg-[#F8F7FF]/95 px-4 pt-2 pb-3 backdrop-blur-xs sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:pt-2 sm:backdrop-blur-none">
+                    <div className="fixed inset-x-0 bottom-[64px] z-20 bg-app/95 px-4 pt-2 pb-3 backdrop-blur-xs sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:pt-2 sm:backdrop-blur-none">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <motion.button
@@ -382,10 +381,10 @@ export default function ReviewPage() {
                             }
                             transition={{ duration: 0.1 }}
                             onClick={() => void handleAnswer("still_confused")}
-                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#F59E0B] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#B45309] transition-colors ${
+                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] border border-warn-text bg-surface px-3 text-sm font-semibold text-warn-ink transition-colors ${
                               buttonsDisabled
                                 ? "cursor-not-allowed opacity-45"
-                                : "cursor-pointer hover:bg-[#FFFBEB]"
+                                : "cursor-pointer hover:bg-warn-tint"
                             }`}
                           >
                             {savingResult === "still_confused" && (
@@ -396,7 +395,7 @@ export default function ReviewPage() {
                             )}
                             <span>Still confused</span>
                           </motion.button>
-                          <p className="mt-1.5 text-center text-xs text-[#6B7280]">
+                          <p className="mt-1.5 text-center text-xs text-muted">
                             Comes back tomorrow
                           </p>
                         </div>
@@ -410,10 +409,10 @@ export default function ReviewPage() {
                             }
                             transition={{ duration: 0.1 }}
                             onClick={() => void handleAnswer("got_it")}
-                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#16A34A] px-3 text-sm font-semibold text-[#FFFFFF] transition-colors ${
+                            className={`flex h-[56px] w-full items-center justify-center gap-2 rounded-[12px] bg-success-solid px-3 text-sm font-semibold text-white transition-colors ${
                               buttonsDisabled
                                 ? "cursor-not-allowed opacity-45"
-                                : "cursor-pointer hover:bg-[#15803D]"
+                                : "cursor-pointer hover:bg-success-solid-hover"
                             }`}
                           >
                             {savingResult === "got_it" && (
@@ -424,7 +423,7 @@ export default function ReviewPage() {
                             )}
                             <span>Got it</span>
                           </motion.button>
-                          <p className="mt-1.5 text-center text-xs text-[#6B7280]">
+                          <p className="mt-1.5 text-center text-xs text-muted">
                             {gotItSubtext}
                           </p>
                         </div>
@@ -433,7 +432,7 @@ export default function ReviewPage() {
                       {saveError && (
                         <p
                           role="alert"
-                          className="mt-2 text-center text-xs font-medium text-[#DC2626]"
+                          className="mt-2 text-center text-xs font-medium text-danger-text"
                         >
                           {saveError}
                         </p>
@@ -444,35 +443,35 @@ export default function ReviewPage() {
               </div>
 
               {/* Right column: sticky "This session" card */}
-              <aside className="w-full min-w-0 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] lg:sticky lg:top-6 lg:p-6">
-                <h2 className="text-base font-semibold text-[#1E1B4B]">
+              <aside className="w-full min-w-0 rounded-[16px] border border-line bg-surface p-4 shadow-card lg:sticky lg:top-6 lg:p-6">
+                <h2 className="text-base font-semibold text-ink">
                   This session
                 </h2>
 
                 <div className="mt-3 grid grid-cols-3 gap-2">
-                  <div className="rounded-[12px] bg-[#F8F7FF] p-3 text-center">
-                    <p className="text-lg font-bold text-[#1E1B4B]">
+                  <div className="rounded-[12px] bg-app p-3 text-center">
+                    <p className="text-lg font-bold text-ink">
                       {queueItems.length - currentIndex}
                     </p>
-                    <p className="text-xs text-[#6B7280]">Left</p>
+                    <p className="text-xs text-muted">Left</p>
                   </div>
 
-                  <div className="rounded-[12px] bg-[#F8F7FF] p-3 text-center">
-                    <p className="text-lg font-bold text-[#16A34A]">
+                  <div className="rounded-[12px] bg-app p-3 text-center">
+                    <p className="text-lg font-bold text-success-text">
                       {gotItCount}
                     </p>
-                    <p className="text-xs text-[#6B7280]">Got it</p>
+                    <p className="text-xs text-muted">Got it</p>
                   </div>
 
-                  <div className="rounded-[12px] bg-[#F8F7FF] p-3 text-center">
-                    <p className="text-lg font-bold text-[#F59E0B]">
+                  <div className="rounded-[12px] bg-app p-3 text-center">
+                    <p className="text-lg font-bold text-warn-text">
                       {stillConfusedCount}
                     </p>
-                    <p className="text-xs text-[#6B7280]">Still confused</p>
+                    <p className="text-xs text-muted">Still confused</p>
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-1.5 border-t border-[#E5E7EB] pt-4 text-xs text-[#6B7280]">
+                <div className="mt-4 space-y-1.5 border-t border-line pt-4 text-xs text-muted">
                   <p>
                     Review {currentMistake.planGap} for{" "}
                     {currentMistake.planDuration}

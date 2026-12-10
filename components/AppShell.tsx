@@ -97,18 +97,18 @@ export default function AppShell({
   }, [isMobileMenuOpen]);
 
   return (
-    <div className="flex min-h-dvh w-full bg-[#F8F7FF]">
+    <div className="flex min-h-dvh w-full bg-app">
       {/* Tablet (72px icon-only) & Laptop (240px full) left sidebar */}
       <aside
         aria-label="Primary navigation"
-        className="hidden border-r border-[#E5E7EB] bg-[#FFFFFF] sm:fixed sm:inset-y-0 sm:left-0 sm:z-30 sm:flex sm:w-[72px] sm:flex-col sm:px-2.5 sm:py-5 lg:w-[240px] lg:px-4"
+        className="hidden border-r border-line bg-surface sm:fixed sm:inset-y-0 sm:left-0 sm:z-30 sm:flex sm:w-[72px] sm:flex-col sm:px-2.5 sm:py-5 lg:w-[240px] lg:px-4"
       >
         <div className="flex h-10 items-center justify-center gap-2.5 px-2 lg:justify-start">
           <BookOpen
-            className="h-5 w-5 shrink-0 text-[#4338CA]"
+            className="h-5 w-5 shrink-0 text-brand-text"
             aria-hidden="true"
           />
-          <span className="hidden text-lg font-bold tracking-tight text-[#1E1B4B] lg:inline">
+          <span className="hidden text-lg font-bold tracking-tight text-ink lg:inline">
             Mistake Tracker
           </span>
         </div>
@@ -136,8 +136,8 @@ export default function AppShell({
                   title={tooltip}
                   className={`flex min-h-[48px] w-full items-center justify-center rounded-[12px] px-2 text-sm font-medium transition-colors lg:justify-between lg:px-3 ${
                     isActive
-                      ? "bg-[#EEF2FF] text-[#4338CA]"
-                      : "text-[#1E1B4B] hover:bg-[#F8F7FF]"
+                      ? "bg-brand-tint text-brand-text"
+                      : "text-ink hover:bg-app"
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -154,14 +154,14 @@ export default function AppShell({
                 type="button"
                 disabled
                 title={tooltip}
-                className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] px-2 text-sm font-medium text-[#6B7280]/70 lg:justify-between lg:px-3"
+                className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] px-2 text-sm font-medium text-muted/70 lg:justify-between lg:px-3"
               >
                 <span className="flex items-center gap-3">
                   <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span className="hidden lg:inline">{item.label}</span>
                 </span>
 
-                <span className="hidden rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#6B7280] lg:inline">
+                <span className="hidden rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted lg:inline">
                   Soon
                 </span>
               </button>
@@ -170,18 +170,18 @@ export default function AppShell({
         </nav>
 
         {/* Account block at bottom of sidebar */}
-        <div className="mt-auto flex flex-col items-center gap-3 border-t border-[#E5E7EB] pt-4 lg:items-stretch">
+        <div className="mt-auto flex flex-col items-center gap-3 border-t border-line pt-4 lg:items-stretch">
           <button
             type="button"
             onClick={() => setIsAccountOpen(true)}
             title="Account"
             aria-label="Account"
-            className="flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] text-left transition-colors hover:bg-[#F8F7FF] focus-visible:outline-2 focus-visible:outline-[#4338CA] lg:w-full lg:justify-start lg:px-2"
+            className="flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] text-left transition-colors hover:bg-app focus-visible:outline-2 focus-visible:outline-brand-text lg:w-full lg:justify-start lg:px-2"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-sm font-semibold text-[#4338CA]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
               {avatarLetter}
             </span>
-            <span className="hidden min-w-0 truncate text-sm font-medium text-[#1E1B4B] lg:inline">
+            <span className="hidden min-w-0 truncate text-sm font-medium text-ink lg:inline">
               {email}
             </span>
           </button>
@@ -191,7 +191,7 @@ export default function AppShell({
             onClick={() => void signOut()}
             title="Log out"
             aria-label="Log out"
-            className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF] lg:w-full lg:px-3"
+            className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-sm font-medium text-ink transition-colors hover:border-brand-text/40 hover:bg-app lg:w-full lg:px-3"
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">Log out</span>
@@ -204,14 +204,14 @@ export default function AppShell({
         {/* Phone (< 640px) sticky 56px top bar */}
         <div
           ref={mobileMenuRef}
-          className="sticky top-0 z-30 flex h-[56px] w-full items-center justify-between border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 sm:hidden"
+          className="sticky top-0 z-30 flex h-[56px] w-full items-center justify-between border-b border-line bg-surface px-4 sm:hidden"
         >
           <div className="flex items-center gap-2">
             <BookOpen
-              className="h-5 w-5 shrink-0 text-[#4338CA]"
+              className="h-5 w-5 shrink-0 text-brand-text"
               aria-hidden="true"
             />
-            <span className="text-base font-bold tracking-tight text-[#1E1B4B]">
+            <span className="text-base font-bold tracking-tight text-ink">
               Mistake Tracker
             </span>
           </div>
@@ -224,23 +224,21 @@ export default function AppShell({
             aria-label="Account menu"
             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF2FF] text-sm font-semibold text-[#4338CA]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
               {avatarLetter}
             </span>
           </button>
 
           {isMobileMenuOpen && (
-            <div className="absolute top-[60px] right-4 z-40 w-64 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_8px_24px_rgba(30,27,75,0.12)]">
-              <p className="truncate text-sm font-medium text-[#1E1B4B]">
-                {email}
-              </p>
+            <div className="absolute top-[60px] right-4 z-40 w-64 rounded-[16px] border border-line bg-surface p-4 shadow-card">
+              <p className="truncate text-sm font-medium text-ink">{email}</p>
               <button
                 type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsAccountOpen(true);
                 }}
-                className="mt-3 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40"
+                className="mt-3 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-sm font-medium text-ink hover:border-brand-text/40"
               >
                 <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Account</span>
@@ -251,7 +249,7 @@ export default function AppShell({
                   setIsMobileMenuOpen(false);
                   void signOut();
                 }}
-                className="mt-2 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-medium text-[#1E1B4B] hover:border-[#4338CA]/40"
+                className="mt-2 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-sm font-medium text-ink hover:border-brand-text/40"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Log out</span>
@@ -265,11 +263,11 @@ export default function AppShell({
             <div className="min-w-0 flex-1">
               {customHeader ?? (
                 <>
-                  <h1 className="text-2xl font-bold tracking-tight text-[#1E1B4B]">
+                  <h1 className="text-2xl font-bold tracking-tight text-ink">
                     {title}
                   </h1>
                   {subtitle && (
-                    <p className="mt-1 text-sm text-[#6B7280]">{subtitle}</p>
+                    <p className="mt-1 text-sm text-muted">{subtitle}</p>
                   )}
                 </>
               )}
@@ -277,9 +275,7 @@ export default function AppShell({
 
             <div className="hidden sm:flex sm:shrink-0 sm:items-center sm:gap-4">
               {todayLabel && (
-                <p className="text-sm font-medium text-[#6B7280]">
-                  {todayLabel}
-                </p>
+                <p className="text-sm font-medium text-muted">{todayLabel}</p>
               )}
               {headerAction}
             </div>
@@ -292,7 +288,7 @@ export default function AppShell({
       {/* Phone (< 640px) fixed bottom bar */}
       <nav
         aria-label="Bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-[64px] w-full grid-cols-5 border-t border-[#E5E7EB] bg-[#FFFFFF] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid h-[64px] w-full grid-cols-5 border-t border-line bg-surface sm:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -311,7 +307,7 @@ export default function AppShell({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex h-full w-full flex-col items-center justify-center gap-1 px-1 ${
-                  isActive ? "text-[#4338CA]" : "text-[#1E1B4B]"
+                  isActive ? "text-brand-text" : "text-ink"
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -327,7 +323,7 @@ export default function AppShell({
               key={item.id}
               type="button"
               disabled
-              className="flex h-full w-full cursor-not-allowed flex-col items-center justify-center gap-1 px-1 text-[#6B7280]/60"
+              className="flex h-full w-full cursor-not-allowed flex-col items-center justify-center gap-1 px-1 text-muted/60"
             >
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate text-[10px] font-medium leading-none">
@@ -337,6 +333,7 @@ export default function AppShell({
           );
         })}
       </nav>
+
       <AccountDialog
         isOpen={isAccountOpen}
         onClose={() => setIsAccountOpen(false)}

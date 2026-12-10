@@ -25,11 +25,10 @@ export default function ReviewPlanPicker({
 
   return (
     <div className="px-1">
-      <div className="flex items-center justify-between gap-2 text-sm text-[#6B7280]">
+      <div className="flex items-center justify-between gap-2 text-sm text-muted">
         <p>
-          Review{" "}
-          <span className="font-medium text-[#1E1B4B]">{plan.gap}</span> for{" "}
-          <span className="font-medium text-[#1E1B4B]">{plan.duration}</span>
+          Review <span className="font-medium text-ink">{plan.gap}</span> for{" "}
+          <span className="font-medium text-ink">{plan.duration}</span>
         </p>
         <motion.button
           type="button"
@@ -37,16 +36,16 @@ export default function ReviewPlanPicker({
           transition={{ duration: 0.1 }}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center px-2 text-sm font-medium text-[#4338CA] hover:text-[#3730A3]"
+          className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center px-2 text-sm font-medium text-brand-text hover:text-brand-hover"
         >
           {isOpen ? "Done" : "Change"}
         </motion.button>
       </div>
 
       {isOpen && (
-        <div className="mt-2 space-y-4 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)]">
+        <div className="mt-2 space-y-4 rounded-[16px] border border-line bg-surface p-4 shadow-card">
           <div>
-            <p className="mb-2 text-xs font-medium text-[#6B7280]">Duration</p>
+            <p className="mb-2 text-xs font-medium text-muted">Duration</p>
             <div className="grid grid-cols-2 gap-2">
               {DURATIONS.map((duration) => {
                 const selected = plan.duration === duration;
@@ -59,8 +58,8 @@ export default function ReviewPlanPicker({
                     onClick={() => onChange({ ...plan, duration })}
                     className={`min-h-[48px] cursor-pointer rounded-[12px] border px-3 text-sm font-medium transition-colors ${
                       selected
-                        ? "border-[#4338CA] bg-[#4338CA] text-[#FFFFFF]"
-                        : "border-[#E5E7EB] bg-[#FFFFFF] text-[#1E1B4B] hover:border-[#4338CA]/40"
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-surface text-ink hover:border-brand-text/40"
                     }`}
                   >
                     {duration}
@@ -71,9 +70,7 @@ export default function ReviewPlanPicker({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-medium text-[#6B7280]">
-              Repeat gap
-            </p>
+            <p className="mb-2 text-xs font-medium text-muted">Repeat gap</p>
             <div className="grid grid-cols-2 gap-2">
               {REPEAT_GAPS.map((gap) => {
                 const selected = plan.gap === gap;
@@ -86,8 +83,8 @@ export default function ReviewPlanPicker({
                     onClick={() => onChange({ ...plan, gap })}
                     className={`min-h-[48px] cursor-pointer rounded-[12px] border px-3 text-sm font-medium transition-colors ${
                       selected
-                        ? "border-[#4338CA] bg-[#4338CA] text-[#FFFFFF]"
-                        : "border-[#E5E7EB] bg-[#FFFFFF] text-[#1E1B4B] hover:border-[#4338CA]/40"
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-surface text-ink hover:border-brand-text/40"
                     }`}
                   >
                     {gap}

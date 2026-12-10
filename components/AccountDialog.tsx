@@ -2,8 +2,19 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, LogOut, X } from "lucide-react";
+import { Loader2, LogOut, Monitor, Moon, Sun, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useTheme, type ThemePreference } from "@/lib/ThemeContext";
+
+const THEME_OPTIONS: {
+  value: ThemePreference;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+];
 
 interface AccountDialogProps {
   isOpen: boolean;
@@ -17,6 +28,7 @@ export default function AccountDialog({
   fallbackFocusRef,
 }: AccountDialogProps) {
   const { user, signOut, deleteAccount } = useAuth();
+  const { preference, setPreference } = useTheme();
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [confirmInput, setConfirmInput] = useState("");
@@ -26,6 +38,7 @@ export default function AccountDialog({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
+  const themeButtonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const email = user?.email ?? "";
   const avatarLetter = (email.trim()[0] ?? "U").toUpperCase();
@@ -92,6 +105,28 @@ export default function AccountDialog({
     }
   }
 
+  function handleThemeKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    if (
+      event.key !== "ArrowRight" &&
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowLeft" &&
+      event.key !== "ArrowUp"
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const delta =
+      event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
+    const nextIndex =
+      (index + delta + THEME_OPTIONS.length) % THEME_OPTIONS.length;
+    setPreference(THEME_OPTIONS[nextIndex].value);
+    themeButtonsRef.current[nextIndex]?.focus();
+  }
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -108,19 +143,19 @@ export default function AccountDialog({
               onClose();
             }
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1E1B4B]/40 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_8px_32px_rgba(30,27,75,0.16)] sm:max-w-[480px] sm:rounded-[16px]"
+            className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-card sm:max-w-[480px] sm:rounded-[16px]"
           >
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
               <h2
                 id="account-dialog-title"
-                className="text-lg font-semibold text-[#1E1B4B]"
+                className="text-lg font-semibold text-ink"
               >
                 Account
               </h2>
@@ -131,7 +166,7 @@ export default function AccountDialog({
                 disabled={deleting}
                 onClick={onClose}
                 aria-label="Close account window"
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -140,14 +175,14 @@ export default function AccountDialog({
             <div className="space-y-5 overflow-y-auto p-4 sm:p-6">
               {/* Top user info */}
               <div className="flex items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-base font-semibold text-[#4338CA]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint text-base font-semibold text-brand-text">
                   {avatarLetter}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="break-all text-sm font-semibold text-[#1E1B4B]">
+                  <p className="break-all text-sm font-semibold text-ink">
                     {email}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#6B7280]">Signed in</p>
+                  <p className="mt-0.5 text-xs text-muted">Signed in</p>
                 </div>
               </div>
 
@@ -156,19 +191,66 @@ export default function AccountDialog({
                 type="button"
                 disabled={deleting}
                 onClick={() => void signOut()}
-                className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:border-brand-text/40 hover:bg-app disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Log out</span>
               </button>
 
+              {/* Appearance */}
+              <div className="border-t border-line pt-5">
+                <h3 className="mb-2 text-sm font-semibold text-ink">
+                  Appearance
+                </h3>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Appearance"
+                  className="grid grid-cols-3 gap-1 rounded-[12px] border border-line bg-surface-2 p-1"
+                >
+                  {THEME_OPTIONS.map((option, index) => {
+                    const Icon = option.icon;
+                    const selected = preference === option.value;
+
+                    return (
+                      <button
+                        key={option.value}
+                        ref={(el) => {
+                          themeButtonsRef.current[index] = el;
+                        }}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={option.label}
+                        tabIndex={selected ? 0 : -1}
+                        disabled={deleting}
+                        onClick={() => setPreference(option.value)}
+                        onKeyDown={(e) => handleThemeKeyDown(e, index)}
+                        className={`flex h-[48px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm ${
+                          selected
+                            ? "border border-brand-text bg-brand-tint text-brand-text"
+                            : "border border-transparent bg-surface-2 text-muted hover:text-ink"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-1.5 text-xs text-muted">
+                  System follows your device setting.
+                </p>
+              </div>
+
               {/* Divider + Danger zone */}
-              <div className="border-t border-[#E5E7EB] pt-5">
-                <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4">
-                  <h3 className="text-sm font-semibold text-[#991B1B]">
+              <div className="border-t border-line pt-5">
+                <div className="rounded-[12px] border border-danger-line bg-danger-tint p-4">
+                  <h3 className="text-sm font-semibold text-danger-title">
                     Delete account
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#1E1B4B]">
+                  <p className="mt-1 text-xs leading-relaxed text-ink">
                     This permanently deletes your account, all your subjects,
                     mistakes and photos. This cannot be undone.
                   </p>
@@ -182,7 +264,7 @@ export default function AccountDialog({
                         setConfirmInput("");
                         setDeleteError(null);
                       }}
-                      className="mt-3.5 flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#DC2626] bg-[#FFFFFF] text-sm font-semibold text-[#DC2626] transition-colors hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-3.5 flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-danger-text bg-surface text-sm font-semibold text-danger-text transition-colors hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Delete account
                     </button>
@@ -191,7 +273,7 @@ export default function AccountDialog({
                       <div>
                         <label
                           htmlFor="delete-confirm-input"
-                          className="mb-1.5 block text-xs font-medium text-[#991B1B]"
+                          className="mb-1.5 block text-xs font-medium text-danger-title"
                         >
                           Type DELETE to confirm
                         </label>
@@ -205,14 +287,14 @@ export default function AccountDialog({
                           autoCorrect="off"
                           spellCheck={false}
                           placeholder="DELETE"
-                          className="h-[48px] w-full rounded-[12px] border border-[#FECACA] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#DC2626] focus:outline-none disabled:opacity-60"
+                          className="h-[48px] w-full rounded-[12px] border border-danger-line bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-danger-text focus:outline-none disabled:opacity-60"
                         />
                       </div>
 
                       {deleteError && (
                         <p
                           role="alert"
-                          className="text-xs font-medium text-[#DC2626]"
+                          className="text-xs font-medium text-danger-text"
                         >
                           {deleteError}
                         </p>
@@ -222,7 +304,7 @@ export default function AccountDialog({
                         type="button"
                         disabled={!canDeleteForever}
                         onClick={() => void handleDeleteForever()}
-                        className="flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#DC2626] text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-danger-solid text-sm font-semibold text-white transition-colors hover:bg-danger-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {deleting ? (
                           <Loader2
@@ -242,7 +324,7 @@ export default function AccountDialog({
                           setConfirmInput("");
                           setDeleteError(null);
                         }}
-                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-center text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-center text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Cancel
                       </button>

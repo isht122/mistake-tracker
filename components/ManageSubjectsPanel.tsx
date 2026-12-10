@@ -41,11 +41,8 @@ export default function ManageSubjectsPanel({
     changeSubjectColor,
     deleteSubject,
   } = useSubjects();
-  const {
-    mistakes,
-    removeMistakesOfSubject,
-    clearAllMistakes,
-  } = useMistakes();
+  const { mistakes, removeMistakesOfSubject, clearAllMistakes } =
+    useMistakes();
 
   const [view, setView] = useState<PanelView>("list");
   const [selectedSetKey, setSelectedSetKey] = useState<StarterSetKey | null>(
@@ -299,10 +296,10 @@ export default function ManageSubjectsPanel({
               onClose();
             }
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1E1B4B]/40 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
         >
-          <div className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_8px_32px_rgba(30,27,75,0.16)] sm:max-w-[560px] sm:rounded-[16px]">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 sm:px-6">
+          <div className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-card sm:max-w-[560px] sm:rounded-[16px]">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
               <div className="flex items-center gap-2">
                 {view !== "list" && (
                   <button
@@ -316,14 +313,14 @@ export default function ManageSubjectsPanel({
                       else if (view === "starter-replace-confirm")
                         setView("starter-mode");
                     }}
-                    className="inline-flex min-h-[48px] cursor-pointer items-center pr-2 text-sm font-medium text-[#4338CA] hover:text-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-[48px] cursor-pointer items-center pr-2 text-sm font-medium text-brand-text hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Back
                   </button>
                 )}
                 <h2
                   id="manage-subjects-title"
-                  className="text-lg font-semibold text-[#1E1B4B]"
+                  className="text-lg font-semibold text-ink"
                 >
                   {headerTitle}
                 </h2>
@@ -336,15 +333,15 @@ export default function ManageSubjectsPanel({
                 transition={{ duration: 0.1 }}
                 onClick={onClose}
                 aria-label="Close manage subjects"
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </motion.button>
             </div>
 
             {panelError && (
-              <div className="border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 sm:px-6">
-                <p className="text-xs font-medium text-[#DC2626]">
+              <div className="border-b border-danger-line bg-danger-tint px-4 py-2.5 sm:px-6">
+                <p className="text-xs font-medium text-danger-text">
                   {panelError}
                 </p>
               </div>
@@ -354,11 +351,11 @@ export default function ManageSubjectsPanel({
               <>
                 <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-6">
                   {subjects.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-[#6B7280]">
+                    <p className="py-6 text-center text-sm text-muted">
                       No subjects yet. Add your first subject below.
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#E5E7EB]">
+                    <ul className="divide-y divide-line">
                       {subjects.map((subject) => {
                         const mistakeCount = mistakes.filter(
                           (m) => m.subjectId === subject.id,
@@ -389,16 +386,18 @@ export default function ManageSubjectsPanel({
                                     }}
                                     maxLength={30}
                                     autoFocus
-                                    className="min-h-[48px] flex-1 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-sm text-[#1E1B4B] focus:border-[#4338CA] focus:outline-none disabled:opacity-60"
+                                    className="min-h-[48px] flex-1 rounded-[12px] border border-line bg-surface px-3.5 text-sm text-ink focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none disabled:opacity-60"
                                   />
                                   <div className="flex items-center gap-2">
                                     <motion.button
                                       type="button"
                                       disabled={busy}
-                                      whileTap={busy ? undefined : { scale: 0.97 }}
+                                      whileTap={
+                                        busy ? undefined : { scale: 0.97 }
+                                      }
                                       transition={{ duration: 0.1 }}
                                       onClick={() => void saveRename(subject.id)}
-                                      className="min-h-[48px] flex-1 cursor-pointer rounded-[12px] bg-[#4338CA] px-4 text-sm font-semibold text-[#FFFFFF] hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+                                      className="min-h-[48px] flex-1 cursor-pointer rounded-[12px] bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                                     >
                                       Save
                                     </motion.button>
@@ -409,14 +408,14 @@ export default function ManageSubjectsPanel({
                                         setRenamingId(null);
                                         setRenameError(null);
                                       }}
-                                      className="min-h-[48px] cursor-pointer px-3 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                                      className="min-h-[48px] cursor-pointer px-3 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                       Cancel
                                     </button>
                                   </div>
                                 </div>
                                 {renameError && (
-                                  <p className="text-xs font-medium text-[#DC2626]">
+                                  <p className="text-xs font-medium text-danger-text">
                                     {renameError}
                                   </p>
                                 )}
@@ -430,10 +429,10 @@ export default function ManageSubjectsPanel({
                                     style={{ backgroundColor: subject.color }}
                                   />
                                   <div className="min-w-0">
-                                    <p className="truncate text-sm font-semibold text-[#1E1B4B]">
+                                    <p className="truncate text-sm font-semibold text-ink">
                                       {subject.name}
                                     </p>
-                                    <p className="text-xs text-[#6B7280]">
+                                    <p className="text-xs text-muted">
                                       {mistakeCount}{" "}
                                       {mistakeCount === 1
                                         ? "mistake"
@@ -446,14 +445,16 @@ export default function ManageSubjectsPanel({
                                   <motion.button
                                     type="button"
                                     disabled={busy}
-                                    whileTap={busy ? undefined : { scale: 0.92 }}
+                                    whileTap={
+                                      busy ? undefined : { scale: 0.92 }
+                                    }
                                     transition={{ duration: 0.1 }}
                                     onClick={() =>
                                       startRename(subject.id, subject.name)
                                     }
                                     aria-label={`Rename ${subject.name}`}
                                     title="Rename"
-                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     <Pencil
                                       className="h-4 w-4"
@@ -464,7 +465,9 @@ export default function ManageSubjectsPanel({
                                   <motion.button
                                     type="button"
                                     disabled={busy}
-                                    whileTap={busy ? undefined : { scale: 0.92 }}
+                                    whileTap={
+                                      busy ? undefined : { scale: 0.92 }
+                                    }
                                     transition={{ duration: 0.1 }}
                                     onClick={() => {
                                       setPanelError(null);
@@ -476,7 +479,7 @@ export default function ManageSubjectsPanel({
                                     }}
                                     aria-label={`Change colour for ${subject.name}`}
                                     title="Colour"
-                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#F8F7FF] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-app hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     <Palette
                                       className="h-4 w-4"
@@ -487,7 +490,9 @@ export default function ManageSubjectsPanel({
                                   <motion.button
                                     type="button"
                                     disabled={busy}
-                                    whileTap={busy ? undefined : { scale: 0.92 }}
+                                    whileTap={
+                                      busy ? undefined : { scale: 0.92 }
+                                    }
                                     transition={{ duration: 0.1 }}
                                     onClick={() =>
                                       void handleDeleteClick(
@@ -497,7 +502,7 @@ export default function ManageSubjectsPanel({
                                     }
                                     aria-label={`Delete ${subject.name}`}
                                     title="Delete"
-                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#EF4444] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-muted hover:bg-danger-tint hover:text-danger-text disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     <Trash2
                                       className="h-4 w-4"
@@ -509,7 +514,7 @@ export default function ManageSubjectsPanel({
                             )}
 
                             {isPickingColor && (
-                              <div className="mt-2 grid grid-cols-5 gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-2.5">
+                              <div className="mt-2 grid grid-cols-5 gap-2 rounded-[12px] border border-line bg-app p-2.5">
                                 {SUBJECT_COLORS.map((swatch) => {
                                   const isCurrent =
                                     subject.color.toUpperCase() ===
@@ -530,15 +535,15 @@ export default function ManageSubjectsPanel({
                                         )
                                       }
                                       aria-label={`Select colour ${swatch}`}
-                                      className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] hover:bg-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-60"
+                                      className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                       <span
-                                        className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E7EB]"
+                                        className="flex h-7 w-7 items-center justify-center rounded-full border border-line"
                                         style={{ backgroundColor: swatch }}
                                       >
                                         {isCurrent && (
                                           <Check
-                                            className="h-4 w-4 text-[#FFFFFF]"
+                                            className="h-4 w-4 text-white"
                                             aria-hidden="true"
                                           />
                                         )}
@@ -550,8 +555,8 @@ export default function ManageSubjectsPanel({
                             )}
 
                             {isConfirmingDelete && (
-                              <div className="mt-2 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-3">
-                                <p className="text-sm font-medium text-[#1E1B4B]">
+                              <div className="mt-2 rounded-[12px] border border-danger-line bg-danger-tint p-3">
+                                <p className="text-sm font-medium text-ink">
                                   This subject has {mistakeCount}{" "}
                                   {mistakeCount === 1 ? "mistake" : "mistakes"}.
                                   Delete the subject and its mistakes?
@@ -567,7 +572,7 @@ export default function ManageSubjectsPanel({
                                     onClick={() =>
                                       void confirmDeleteBoth(subject.id)
                                     }
-                                    className="min-h-[48px] cursor-pointer rounded-[12px] bg-[#EF4444] px-4 text-sm font-semibold text-[#FFFFFF] hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="min-h-[48px] cursor-pointer rounded-[12px] bg-danger-solid px-4 text-sm font-semibold text-white hover:bg-danger-solid-hover disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     Delete both
                                   </motion.button>
@@ -575,7 +580,7 @@ export default function ManageSubjectsPanel({
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="min-h-[48px] cursor-pointer px-3 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="min-h-[48px] cursor-pointer px-3 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     Cancel
                                   </button>
@@ -589,7 +594,7 @@ export default function ManageSubjectsPanel({
                   )}
                 </div>
 
-                <div className="border-t border-[#E5E7EB] p-4 sm:px-6">
+                <div className="border-t border-line p-4 sm:px-6">
                   {isAdding ? (
                     <InlineAddSubjectBox
                       onAdded={() => setIsAdding(false)}
@@ -606,7 +611,7 @@ export default function ManageSubjectsPanel({
                           setPanelError(null);
                           setIsAdding(true);
                         }}
-                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#4338CA] bg-[#F8F7FF] px-4 text-sm font-semibold text-[#4338CA] hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-brand-text bg-app px-4 text-sm font-semibold text-brand-text hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         <span>Add subject</span>
@@ -622,7 +627,7 @@ export default function ManageSubjectsPanel({
                           setIsAdding(false);
                           setView("starter-pick");
                         }}
-                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#1E1B4B] hover:border-[#4338CA]/40 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-brand-text/40 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Change starting set
                       </motion.button>
@@ -644,7 +649,7 @@ export default function ManageSubjectsPanel({
 
             {view === "starter-mode" && selectedSetKey && (
               <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-                <h3 className="text-base font-semibold text-[#1E1B4B]">
+                <h3 className="text-base font-semibold text-ink">
                   How do you want to use this set?
                 </h3>
 
@@ -660,25 +665,25 @@ export default function ManageSubjectsPanel({
                       }
                       transition={{ duration: 0.1 }}
                       onClick={() => void handleAddStarterSet()}
-                      className={`min-h-[48px] w-full rounded-[12px] px-4 py-3 text-left text-sm font-semibold transition-colors ${
+                      className={`min-h-[48px] w-full rounded-[12px] px-4 py-3 text-left text-sm font-semibold text-white transition-colors ${
                         busy || selectedSetKey === "empty"
-                          ? "cursor-not-allowed bg-[#4338CA]/40 text-[#FFFFFF]"
-                          : "cursor-pointer bg-[#4338CA] text-[#FFFFFF] hover:bg-[#3730A3]"
+                          ? "cursor-not-allowed bg-brand/40"
+                          : "cursor-pointer bg-brand hover:bg-brand-hover"
                       }`}
                     >
                       Add to my subjects
                     </motion.button>
-                    <p className="mt-1.5 text-xs text-[#6B7280]">
+                    <p className="mt-1.5 text-xs text-muted">
                       Keeps all your subjects and mistakes. Only new subjects
                       are added.
                     </p>
                     {selectedSetKey === "empty" && (
-                      <p className="mt-1 text-xs font-medium text-[#6B7280]">
+                      <p className="mt-1 text-xs font-medium text-muted">
                         Nothing to add. Use Replace to start empty.
                       </p>
                     )}
                     {addLimitNote && (
-                      <p className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p className="mt-1 text-xs font-medium text-danger-text">
                         {addLimitNote}
                       </p>
                     )}
@@ -694,11 +699,11 @@ export default function ManageSubjectsPanel({
                         setPanelError(null);
                         setView("starter-replace-confirm");
                       }}
-                      className="min-h-[48px] w-full cursor-pointer rounded-[12px] border border-[#EF4444] bg-[#FFFFFF] px-4 py-3 text-left text-sm font-semibold text-[#EF4444] transition-colors hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="min-h-[48px] w-full cursor-pointer rounded-[12px] border border-danger-text bg-surface px-4 py-3 text-left text-sm font-semibold text-danger-text transition-colors hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       Replace my subjects
                     </motion.button>
-                    <p className="mt-1.5 text-xs text-[#6B7280]">
+                    <p className="mt-1.5 text-xs text-muted">
                       Removes your current subjects and all their mistakes.
                     </p>
                   </div>
@@ -712,7 +717,7 @@ export default function ManageSubjectsPanel({
                       setPanelError(null);
                       setView("list");
                     }}
-                    className="inline-flex min-h-[48px] cursor-pointer items-center px-1 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-[48px] cursor-pointer items-center px-1 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Cancel
                   </button>
@@ -722,8 +727,8 @@ export default function ManageSubjectsPanel({
 
             {view === "starter-replace-confirm" && selectedSetKey && (
               <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-                <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4">
-                  <p className="text-sm font-medium text-[#1E1B4B]">
+                <div className="rounded-[12px] border border-danger-line bg-danger-tint p-4">
+                  <p className="text-sm font-medium text-ink">
                     This will remove {subjects.length}{" "}
                     {subjects.length === 1 ? "subject" : "subjects"} and{" "}
                     {mistakes.length}{" "}
@@ -739,7 +744,7 @@ export default function ManageSubjectsPanel({
                     whileTap={busy ? undefined : { scale: 0.97 }}
                     transition={{ duration: 0.1 }}
                     onClick={() => void handleConfirmReplaceStarterSet()}
-                    className="min-h-[48px] cursor-pointer rounded-[12px] bg-[#EF4444] px-4 text-sm font-semibold text-[#FFFFFF] hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-[48px] cursor-pointer rounded-[12px] bg-danger-solid px-4 text-sm font-semibold text-white hover:bg-danger-solid-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {busy ? "Replacing..." : "Replace everything"}
                   </motion.button>
@@ -750,7 +755,7 @@ export default function ManageSubjectsPanel({
                       setPanelError(null);
                       setView("starter-mode");
                     }}
-                    className="min-h-[48px] cursor-pointer px-4 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-[48px] cursor-pointer px-4 text-sm font-medium text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Cancel
                   </button>

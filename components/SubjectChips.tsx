@@ -4,9 +4,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import InlineAddSubjectBox from "@/components/InlineAddSubjectBox";
+import { LIGHT_SUBJECT_COLORS } from "@/data/starterSets";
 import { useSubjects } from "@/lib/SubjectsContext";
-
-const LIGHT_COLORS = new Set(["#F59E0B", "#84CC16"]);
 
 interface SubjectChipsProps {
   selectedSubject: string | null;
@@ -23,7 +22,7 @@ export default function SubjectChips({
   return (
     <div className="space-y-3">
       {subjects.length === 0 && (
-        <p className="text-sm text-[#6B7280]">Add your first subject to begin</p>
+        <p className="text-sm text-muted">Add your first subject to begin</p>
       )}
 
       <div
@@ -35,7 +34,9 @@ export default function SubjectChips({
       >
         {subjects.map((subject) => {
           const isSelected = selectedSubject === subject.id;
-          const isLightColor = LIGHT_COLORS.has(subject.color.toUpperCase());
+          const isLightColor = LIGHT_SUBJECT_COLORS.has(
+            subject.color.toUpperCase(),
+          );
 
           return (
             <motion.button
@@ -49,15 +50,15 @@ export default function SubjectChips({
               style={{
                 backgroundColor: isSelected
                   ? subject.color
-                  : `${subject.color}12`,
+                  : `color-mix(in srgb, ${subject.color} var(--subject-tint-pct), transparent)`,
                 borderColor: isSelected
                   ? subject.color
-                  : `${subject.color}40`,
+                  : `color-mix(in srgb, ${subject.color} 32%, transparent)`,
                 color: isSelected
                   ? isLightColor
-                    ? "#1E1B4B"
+                    ? "var(--on-light-chip)"
                     : "#FFFFFF"
-                  : "#1E1B4B",
+                  : "var(--ink)",
               }}
               className="inline-flex min-h-[48px] max-w-full cursor-pointer items-center gap-2 rounded-[12px] border px-3.5 text-sm font-medium transition-colors"
             >
@@ -67,7 +68,7 @@ export default function SubjectChips({
                 style={{
                   backgroundColor: isSelected
                     ? isLightColor
-                      ? "#1E1B4B"
+                      ? "var(--on-light-chip)"
                       : "#FFFFFF"
                     : subject.color,
                 }}
@@ -82,7 +83,7 @@ export default function SubjectChips({
           whileTap={{ scale: 0.96 }}
           transition={{ duration: 0.1 }}
           onClick={() => setIsAdding(true)}
-          className="inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-dashed border-[#4338CA] bg-[#F8F7FF] px-3.5 text-sm font-medium text-[#4338CA] transition-colors hover:bg-[#EEF2FF]"
+          className="inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-dashed border-brand-text bg-app px-3.5 text-sm font-medium text-brand-text transition-colors hover:bg-brand-tint"
         >
           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Add subject</span>

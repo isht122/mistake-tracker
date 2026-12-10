@@ -82,7 +82,7 @@ export default function PhotoLightbox({ url, onClose }: PhotoLightboxProps) {
           top: "max(16px, env(safe-area-inset-top))",
           right: "max(16px, env(safe-area-inset-right))",
         }}
-        className="fixed z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#1E1B4B]/70 text-[#FFFFFF] transition-colors hover:bg-[#1E1B4B]"
+        className="fixed z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
       >
         <X className="h-6 w-6" aria-hidden="true" />
       </button>

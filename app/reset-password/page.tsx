@@ -123,10 +123,10 @@ function ResetPasswordContent() {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center">
         <Loader2
-          className="h-7 w-7 animate-spin text-[#4338CA]"
+          className="h-7 w-7 animate-spin text-brand-text"
           aria-hidden="true"
         />
-        <p className="mt-3 text-sm font-medium text-[#6B7280]">
+        <p className="mt-3 text-sm font-medium text-muted">
           Checking your link...
         </p>
       </div>
@@ -136,7 +136,7 @@ function ResetPasswordContent() {
   if (stage === "invalid" || stage === "expired" || stage === "timeout") {
     return (
       <div className="space-y-4 py-4 text-center">
-        <h2 className="text-xl font-bold text-[#1E1B4B]">
+        <h2 className="text-xl font-bold text-ink">
           {stage === "invalid"
             ? "This reset link is not valid."
             : stage === "timeout"
@@ -146,7 +146,7 @@ function ResetPasswordContent() {
         <button
           type="button"
           onClick={() => router.push("/")}
-          className="flex h-[56px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3]"
+          className="flex h-[56px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-brand text-base font-semibold text-white shadow-card transition-colors hover:bg-brand-hover"
         >
           Request a new link
         </button>
@@ -156,12 +156,10 @@ function ResetPasswordContent() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-[#1E1B4B]">
-        Choose a new password
-      </h2>
+      <h2 className="text-xl font-bold text-ink">Choose a new password</h2>
 
       {!hasSupabaseConfig && (
-        <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
+        <p className="mt-4 rounded-[12px] border border-danger-line bg-danger-tint px-3.5 py-2.5 text-sm font-medium text-danger-text">
           Supabase keys are missing. Please check your .env.local file.
         </p>
       )}
@@ -174,7 +172,7 @@ function ResetPasswordContent() {
         <div>
           <label
             htmlFor="new-password"
-            className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+            className="mb-1.5 block text-sm font-medium text-ink"
           >
             New password
           </label>
@@ -189,13 +187,13 @@ function ResetPasswordContent() {
                 if (error) setError(null);
               }}
               placeholder="••••••••"
-              className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+              className="h-[48px] w-full rounded-[12px] border border-line bg-surface pr-12 pl-3.5 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowNewPassword((prev) => !prev)}
               aria-label={showNewPassword ? "Hide password" : "Show password"}
-              className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
+              className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-muted hover:text-ink"
             >
               {showNewPassword ? (
                 <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -209,7 +207,7 @@ function ResetPasswordContent() {
         <div>
           <label
             htmlFor="confirm-new-password"
-            className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+            className="mb-1.5 block text-sm font-medium text-ink"
           >
             Confirm new password
           </label>
@@ -224,7 +222,7 @@ function ResetPasswordContent() {
                 if (error) setError(null);
               }}
               placeholder="••••••••"
-              className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+              className="h-[48px] w-full rounded-[12px] border border-line bg-surface pr-12 pl-3.5 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
             />
             <button
               type="button"
@@ -232,7 +230,7 @@ function ResetPasswordContent() {
               aria-label={
                 showConfirmPassword ? "Hide password" : "Show password"
               }
-              className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
+              className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-muted hover:text-ink"
             >
               {showConfirmPassword ? (
                 <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -241,7 +239,7 @@ function ResetPasswordContent() {
               )}
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-[#6B7280]">At least 8 characters.</p>
+          <p className="mt-1.5 text-xs text-muted">At least 8 characters.</p>
         </div>
 
         <AnimatePresence>
@@ -252,7 +250,7 @@ function ResetPasswordContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.15 }}
-              className="text-sm font-medium text-[#DC2626]"
+              className="text-sm font-medium text-danger-text"
             >
               {error}
             </motion.p>
@@ -262,7 +260,7 @@ function ResetPasswordContent() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
+          className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-brand text-base font-semibold text-white shadow-card transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -282,10 +280,10 @@ export default function ResetPasswordPage() {
         fallback={
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <Loader2
-              className="h-7 w-7 animate-spin text-[#4338CA]"
+              className="h-7 w-7 animate-spin text-brand-text"
               aria-hidden="true"
             />
-            <p className="mt-3 text-sm font-medium text-[#6B7280]">
+            <p className="mt-3 text-sm font-medium text-muted">
               Checking your link...
             </p>
           </div>

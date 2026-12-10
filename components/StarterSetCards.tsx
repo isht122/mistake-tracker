@@ -48,21 +48,19 @@ export default function StarterSetCards({
             whileTap={disabled ? undefined : { scale: 0.98 }}
             transition={{ duration: 0.1 }}
             onClick={() => onSelect(set.key)}
-            className={`flex w-full flex-col items-start justify-between rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] text-left shadow-[0_2px_12px_rgba(30,27,75,0.05)] transition-all ${cardHeightClass} ${
+            className={`flex w-full flex-col items-start justify-between rounded-[16px] border border-line bg-surface text-left shadow-card transition-all ${cardHeightClass} ${
               disabled
                 ? "cursor-not-allowed opacity-60"
-                : "cursor-pointer hover:border-[#4338CA]/50 hover:shadow-[0_4px_16px_rgba(67,56,202,0.08)]"
+                : "cursor-pointer hover:border-brand-text/50"
             }`}
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EEF2FF] text-[#4338CA]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-brand-tint text-brand-text">
               <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
 
             <div className="mt-4 w-full">
-              <h2 className="text-lg font-semibold text-[#1E1B4B]">
-                {set.title}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#6B7280] sm:text-sm">
+              <h2 className="text-lg font-semibold text-ink">{set.title}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
                 {set.description}
               </p>
             </div>

@@ -19,17 +19,15 @@ export default function RecentlyAddedCard({
 
   return (
     <>
-      <section className="w-full min-w-0 rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-[0_2px_12px_rgba(30,27,75,0.05)] lg:p-6">
-        <h2 className="text-base font-semibold text-[#1E1B4B]">
-          Recently added
-        </h2>
+      <section className="w-full min-w-0 rounded-[16px] border border-line bg-surface p-4 shadow-card lg:p-6">
+        <h2 className="text-base font-semibold text-ink">Recently added</h2>
 
         {recentMistakes.length === 0 ? (
-          <p className="mt-3 text-sm text-[#6B7280]">
+          <p className="mt-3 text-sm text-muted">
             Your saved mistakes will appear here.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#E5E7EB]">
+          <ul className="mt-3 divide-y divide-line">
             {recentMistakes.map((mistake) => {
               const subjectInfo = subjects.find(
                 (s) => s.id === mistake.subjectId,
@@ -62,21 +60,21 @@ export default function RecentlyAddedCard({
                         aria-hidden="true"
                         className="h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{
-                          backgroundColor: subjectInfo?.color ?? "#4338CA",
+                          backgroundColor: subjectInfo?.color ?? "var(--brand)",
                         }}
                       />
-                      <span className="truncate text-xs font-medium text-[#1E1B4B]">
+                      <span className="truncate text-xs font-medium text-ink">
                         {subjectInfo?.name ?? mistake.subjectId}
                       </span>
                     </div>
 
                     {previewText && (
-                      <p className="mt-1 truncate text-sm text-[#1E1B4B]">
+                      <p className="mt-1 truncate text-sm text-ink">
                         {previewText}
                       </p>
                     )}
 
-                    <p className="mt-1 text-xs text-[#6B7280]">
+                    <p className="mt-1 text-xs text-muted">
                       Review {mistake.planGap} for {mistake.planDuration}
                     </p>
                   </div>

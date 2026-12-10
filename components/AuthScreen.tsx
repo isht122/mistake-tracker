@@ -151,7 +151,7 @@ export default function AuthScreen() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="mb-4 rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
+            className="mb-4 rounded-[12px] border border-success-line bg-success-tint px-3.5 py-2.5 text-sm font-medium text-success-text"
           >
             {accountNotice}
           </motion.p>
@@ -163,7 +163,7 @@ export default function AuthScreen() {
         <div
           role="tablist"
           aria-label="Authentication mode"
-          className="mb-6 grid grid-cols-2 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-1"
+          className="mb-6 grid grid-cols-2 rounded-[12px] border border-line bg-surface-2 p-1"
         >
           <button
             type="button"
@@ -172,8 +172,8 @@ export default function AuthScreen() {
             onClick={() => switchMode("login")}
             className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
               mode === "login"
-                ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
-                : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+                ? "bg-brand-tint font-semibold text-brand-text"
+                : "font-medium text-muted hover:text-ink"
             }`}
           >
             Log in
@@ -185,8 +185,8 @@ export default function AuthScreen() {
             onClick={() => switchMode("signup")}
             className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
               mode === "signup"
-                ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
-                : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+                ? "bg-brand-tint font-semibold text-brand-text"
+                : "font-medium text-muted hover:text-ink"
             }`}
           >
             Create account
@@ -204,16 +204,16 @@ export default function AuthScreen() {
         >
           {mode === "reset" ? (
             <>
-              <h2 className="text-xl font-bold text-[#1E1B4B]">
+              <h2 className="text-xl font-bold text-ink">
                 Forgot your password?
               </h2>
-              <p className="mt-1 text-sm text-[#6B7280]">
+              <p className="mt-1 text-sm text-muted">
                 Enter your email and we will send you a link to choose a new
                 one.
               </p>
 
               {!hasSupabaseConfig && (
-                <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
+                <p className="mt-4 rounded-[12px] border border-danger-line bg-danger-tint px-3.5 py-2.5 text-sm font-medium text-danger-text">
                   Supabase keys are missing. Please check your .env.local file.
                 </p>
               )}
@@ -222,7 +222,7 @@ export default function AuthScreen() {
                 <div className="mt-5 space-y-4">
                   <p
                     role="status"
-                    className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-3 text-sm font-medium text-[#16A34A]"
+                    className="rounded-[12px] border border-success-line bg-success-tint px-3.5 py-3 text-sm font-medium text-success-text"
                   >
                     If an account exists for this email, a reset link is on its
                     way. Please check your inbox and your spam folder.
@@ -236,7 +236,7 @@ export default function AuthScreen() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.15 }}
-                        className="text-sm font-medium text-[#DC2626]"
+                        className="text-sm font-medium text-danger-text"
                       >
                         {error}
                       </motion.p>
@@ -247,7 +247,7 @@ export default function AuthScreen() {
                     type="button"
                     disabled={submitting || resendCooldown > 0}
                     onClick={() => void handleResetSubmit()}
-                    className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:border-brand-text/40 hover:bg-app disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <Loader2
@@ -265,7 +265,7 @@ export default function AuthScreen() {
                     <button
                       type="button"
                       onClick={() => switchMode("login")}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-brand-text hover:text-brand-hover"
                     >
                       Back to log in
                     </button>
@@ -280,7 +280,7 @@ export default function AuthScreen() {
                   <div>
                     <label
                       htmlFor="reset-email"
-                      className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                      className="mb-1.5 block text-sm font-medium text-ink"
                     >
                       Email
                     </label>
@@ -294,7 +294,7 @@ export default function AuthScreen() {
                         if (error) setError(null);
                       }}
                       placeholder="you@example.com"
-                      className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                      className="h-[48px] w-full rounded-[12px] border border-line bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
                     />
                   </div>
 
@@ -306,7 +306,7 @@ export default function AuthScreen() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.15 }}
-                        className="text-sm font-medium text-[#DC2626]"
+                        className="text-sm font-medium text-danger-text"
                       >
                         {error}
                       </motion.p>
@@ -316,7 +316,7 @@ export default function AuthScreen() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-brand text-base font-semibold text-white shadow-card transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {submitting ? (
                       <Loader2
@@ -332,7 +332,7 @@ export default function AuthScreen() {
                     <button
                       type="button"
                       onClick={() => switchMode("login")}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-brand-text hover:text-brand-hover"
                     >
                       Back to log in
                     </button>
@@ -343,10 +343,10 @@ export default function AuthScreen() {
           ) : (
             <>
               <div>
-                <h2 className="text-xl font-bold text-[#1E1B4B]">
+                <h2 className="text-xl font-bold text-ink">
                   {mode === "login" ? "Welcome back" : "Create your account"}
                 </h2>
-                <p className="mt-1 text-sm text-[#6B7280]">
+                <p className="mt-1 text-sm text-muted">
                   {mode === "login"
                     ? "Log in to see your mistakes and review plan."
                     : "Sign up with your email and a password."}
@@ -354,7 +354,7 @@ export default function AuthScreen() {
               </div>
 
               {!hasSupabaseConfig && (
-                <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
+                <p className="mt-4 rounded-[12px] border border-danger-line bg-danger-tint px-3.5 py-2.5 text-sm font-medium text-danger-text">
                   Supabase keys are missing. Please check your .env.local file.
                 </p>
               )}
@@ -367,7 +367,7 @@ export default function AuthScreen() {
                 <div>
                   <label
                     htmlFor="auth-email"
-                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    className="mb-1.5 block text-sm font-medium text-ink"
                   >
                     Email
                   </label>
@@ -382,14 +382,14 @@ export default function AuthScreen() {
                       if (accountNotice) clearAccountNotice();
                     }}
                     placeholder="you@example.com"
-                    className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                    className="h-[48px] w-full rounded-[12px] border border-line bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="auth-password"
-                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    className="mb-1.5 block text-sm font-medium text-ink"
                   >
                     Password
                   </label>
@@ -407,7 +407,7 @@ export default function AuthScreen() {
                         if (accountNotice) clearAccountNotice();
                       }}
                       placeholder="••••••••"
-                      className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                      className="h-[48px] w-full rounded-[12px] border border-line bg-surface pr-12 pl-3.5 text-base text-ink placeholder:text-muted focus:border-brand-text focus:ring-2 focus:ring-ring focus:outline-none"
                     />
                     <button
                       type="button"
@@ -415,7 +415,7 @@ export default function AuthScreen() {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
+                      className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-muted hover:text-ink"
                     >
                       {showPassword ? (
                         <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -426,7 +426,7 @@ export default function AuthScreen() {
                   </div>
 
                   {mode === "signup" ? (
-                    <p className="mt-1.5 text-xs text-[#6B7280]">
+                    <p className="mt-1.5 text-xs text-muted">
                       At least 8 characters.
                     </p>
                   ) : (
@@ -434,7 +434,7 @@ export default function AuthScreen() {
                       <button
                         type="button"
                         onClick={() => switchMode("reset")}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center px-1 text-sm font-medium text-[#4338CA] hover:text-[#3730A3]"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center px-1 text-sm font-medium text-brand-text hover:text-brand-hover"
                       >
                         Forgot password?
                       </button>
@@ -450,7 +450,7 @@ export default function AuthScreen() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.15 }}
-                      className="text-sm font-medium text-[#DC2626]"
+                      className="text-sm font-medium text-danger-text"
                     >
                       {error}
                     </motion.p>
@@ -465,7 +465,7 @@ export default function AuthScreen() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.15 }}
-                      className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
+                      className="rounded-[12px] border border-success-line bg-success-tint px-3.5 py-2.5 text-sm font-medium text-success-text"
                     >
                       {successMessage}
                     </motion.p>
@@ -475,7 +475,7 @@ export default function AuthScreen() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-brand text-base font-semibold text-white shadow-card transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {submitting ? (
                     <Loader2
@@ -489,20 +489,20 @@ export default function AuthScreen() {
                   )}
                 </button>
 
-                <p className="text-center text-xs leading-relaxed text-[#6B7280]">
+                <p className="text-center text-xs leading-relaxed text-muted">
                   We only keep your email and password so your mistakes can be
                   saved for you.
                 </p>
               </form>
 
-              <div className="mt-5 border-t border-[#E5E7EB] pt-4 text-center text-sm text-[#6B7280]">
+              <div className="mt-5 border-t border-line pt-4 text-center text-sm text-muted">
                 {mode === "login" ? (
                   <>
                     New here?{" "}
                     <button
                       type="button"
                       onClick={() => switchMode("signup")}
-                      className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                      className="cursor-pointer font-semibold text-brand-text hover:text-brand-hover"
                     >
                       Create an account
                     </button>
@@ -513,7 +513,7 @@ export default function AuthScreen() {
                     <button
                       type="button"
                       onClick={() => switchMode("login")}
-                      className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                      className="cursor-pointer font-semibold text-brand-text hover:text-brand-hover"
                     >
                       Log in
                     </button>

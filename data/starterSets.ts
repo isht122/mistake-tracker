@@ -73,6 +73,8 @@ export const STARTER_SETS: StarterSetOption[] = [
   },
 ];
 
+export const LIGHT_SUBJECT_COLORS = new Set<string>(["#F59E0B", "#84CC16"]);
+
 export function getNextSubjectColor(existingSubjects: Pick<Subject, "color">[]): string {
   const used = new Set(existingSubjects.map((s) => s.color.toUpperCase()));
   const unused = SUBJECT_COLORS.find((c) => !used.has(c.toUpperCase()));

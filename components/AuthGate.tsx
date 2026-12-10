@@ -19,13 +19,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-[#F8F7FF]">
+      <div className="flex min-h-dvh w-full items-center justify-center bg-app">
         <div className="flex animate-pulse flex-col items-center gap-3">
           <BookOpen
-            className="h-10 w-10 text-[#4338CA]"
+            className="h-10 w-10 text-brand-text"
             aria-hidden="true"
           />
-          <span className="text-sm font-medium text-[#6B7280]">Loading...</span>
+          <span className="text-sm font-medium text-muted">Loading...</span>
         </div>
       </div>
     );

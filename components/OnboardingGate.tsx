@@ -23,13 +23,13 @@ export default function OnboardingGate({ children }: { children: ReactNode }) {
 
   if (subjectsLoading || mistakesLoading) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-[#F8F7FF]">
+      <div className="flex min-h-dvh w-full items-center justify-center bg-app">
         <div className="flex animate-pulse flex-col items-center gap-3">
           <BookOpen
-            className="h-10 w-10 text-[#4338CA]"
+            className="h-10 w-10 text-brand-text"
             aria-hidden="true"
           />
-          <span className="text-sm font-medium text-[#6B7280]">Loading...</span>
+          <span className="text-sm font-medium text-muted">Loading...</span>
         </div>
       </div>
     );
@@ -38,29 +38,27 @@ export default function OnboardingGate({ children }: { children: ReactNode }) {
   const errorMessage = subjectsError || mistakesError;
   if (errorMessage) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-[#F8F7FF] p-4">
-        <div className="w-full max-w-[440px] rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-[0_2px_12px_rgba(30,27,75,0.05)]">
+      <div className="flex min-h-dvh w-full items-center justify-center bg-app p-4">
+        <div className="w-full max-w-[440px] rounded-[16px] border border-line bg-surface p-6 text-center shadow-card">
           <BookOpen
-            className="mx-auto h-9 w-9 text-[#4338CA]"
+            className="mx-auto h-9 w-9 text-brand-text"
             aria-hidden="true"
           />
-          <p className="mt-4 text-sm font-medium text-[#1E1B4B]">
-            {errorMessage}
-          </p>
+          <p className="mt-4 text-sm font-medium text-ink">{errorMessage}</p>
           <button
             type="button"
             onClick={() => {
               retrySubjects();
               retryMistakes();
             }}
-            className="mt-5 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#4338CA] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3730A3]"
+            className="mt-5 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Try again
           </button>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center justify-center px-3 text-sm font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+            className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center justify-center px-3 text-sm font-medium text-muted hover:text-ink"
           >
             Log out
           </button>
