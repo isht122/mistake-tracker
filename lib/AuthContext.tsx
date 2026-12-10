@@ -20,21 +20,51 @@ interface SignInResult {
   errorMessage: string | null;
 }
 
-type DeleteAccountResult = { ok: true } | { ok: false; message: string };
+type ActionResult = { ok: true } | { ok: false; message: string };
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   hasSupabaseConfig: boolean;
   accountNotice: string | null;
+  setAccountNotice: (notice: string | null) => void;
   clearAccountNotice: () => void;
   signUp: (email: string, password: string) => Promise<SignUpResult>;
   signIn: (email: string, password: string) => Promise<SignInResult>;
   signOut: () => Promise<void>;
-  deleteAccount: () => Promise<DeleteAccountResult>;
+  deleteAccount: () => Promise<ActionResult>;
+  sendPasswordReset: (email: string) => Promise<ActionResult>;
+  verifyRecovery: (tokenHash: string) => Promise<ActionResult>;
+  updatePassword: (newPassword: string) => Promise<ActionResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+function isRateLimitError(error: {
+  message?: string;
+  status?: number;
+  code?: string;
+}): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toLowerCase();
+  return (
+    error.status === 429 ||
+    code.includes("rate_limit") ||
+    message.includes("too many") ||
+    message.includes("rate limit") ||
+    message.includes("for security purposes")
+  );
+}
+
+function isNetworkError(error: { message?: string }): boolean {
+  const message = (error.message ?? "").toLowerCase();
+  return (
+    message.includes("failed to fetch") ||
+    message.includes("network") ||
+    message.includes("load failed") ||
+    message.includes("fetch")
+  );
+}
 
 function mapSupabaseAuthError(error: {
   message?: string;
@@ -44,12 +74,7 @@ function mapSupabaseAuthError(error: {
   const message = (error.message ?? "").toLowerCase();
   const code = (error.code ?? "").toLowerCase();
 
-  if (
-    error.status === 429 ||
-    code.includes("rate_limit") ||
-    message.includes("too many") ||
-    message.includes("rate limit")
-  ) {
+  if (isRateLimitError(error)) {
     return "Too many tries. Please wait a minute and try again.";
   }
 
@@ -69,12 +94,47 @@ function mapSupabaseAuthError(error: {
     return "An account with this email already exists. Try logging in.";
   }
 
+  if (isNetworkError(error)) {
+    return "Could not connect. Please check your internet and try again.";
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
+function mapRecoveryError(error: {
+  message?: string;
+  status?: number;
+  code?: string;
+}): string {
+  const message = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toLowerCase();
+
+  if (isRateLimitError(error)) {
+    return "Too many tries. Please wait a minute and try again.";
+  }
+
   if (
-    message.includes("failed to fetch") ||
-    message.includes("network") ||
-    message.includes("load failed") ||
-    message.includes("fetch")
+    code === "same_password" ||
+    message.includes("same password") ||
+    message.includes("different from the old")
   ) {
+    return "Please choose a password you have not used before.";
+  }
+
+  if (
+    code === "otp_expired" ||
+    code.includes("expired") ||
+    message.includes("expired") ||
+    message.includes("already been used") ||
+    message.includes("invalid") ||
+    message.includes("token") ||
+    message.includes("session") ||
+    message.includes("jwt")
+  ) {
+    return "This link has expired or was already used. Please request a new one.";
+  }
+
+  if (isNetworkError(error)) {
     return "Could not connect. Please check your internet and try again.";
   }
 
@@ -235,7 +295,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function deleteAccount(): Promise<DeleteAccountResult> {
+  async function deleteAccount(): Promise<ActionResult> {
     const supabase = getSupabaseBrowserClient();
     if (!supabase || !user) {
       return {
@@ -320,6 +380,104 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function sendPasswordReset(email: string): Promise<ActionResult> {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return {
+        ok: false,
+        message:
+          "Supabase keys are missing. Please check your .env.local file.",
+      };
+    }
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) {
+        if (isRateLimitError(error)) {
+          return {
+            ok: false,
+            message: "Too many tries. Please wait a minute and try again.",
+          };
+        }
+        if (isNetworkError(error)) {
+          return {
+            ok: false,
+            message:
+              "Could not connect. Please check your internet and try again.",
+          };
+        }
+        // Never reveal whether an account exists for this email.
+        return { ok: true };
+      }
+
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message:
+          "Could not connect. Please check your internet and try again.",
+      };
+    }
+  }
+
+  async function verifyRecovery(tokenHash: string): Promise<ActionResult> {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return {
+        ok: false,
+        message:
+          "Supabase keys are missing. Please check your .env.local file.",
+      };
+    }
+
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: "recovery",
+      });
+      if (error) {
+        return { ok: false, message: mapRecoveryError(error) };
+      }
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message:
+          "Could not connect. Please check your internet and try again.",
+      };
+    }
+  }
+
+  async function updatePassword(newPassword: string): Promise<ActionResult> {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return {
+        ok: false,
+        message:
+          "Supabase keys are missing. Please check your .env.local file.",
+      };
+    }
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (error) {
+        return { ok: false, message: mapRecoveryError(error) };
+      }
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        message:
+          "Could not connect. Please check your internet and try again.",
+      };
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -327,11 +485,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         hasSupabaseConfig,
         accountNotice,
+        setAccountNotice,
         clearAccountNotice,
         signUp,
         signIn,
         signOut,
         deleteAccount,
+        sendPasswordReset,
+        verifyRecovery,
+        updatePassword,
       }}
     >
       {children}

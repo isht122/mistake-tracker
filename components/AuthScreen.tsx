@@ -1,19 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  BookOpen,
-  CalendarCheck,
-  Eye,
-  EyeOff,
-  Loader2,
-  Smartphone,
-  Zap,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import AuthSplitShell from "@/components/AuthSplitShell";
 import { useAuth } from "@/lib/AuthContext";
 
-type AuthMode = "login" | "signup";
+type AuthMode = "login" | "signup" | "reset";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +17,7 @@ export default function AuthScreen() {
     clearAccountNotice,
     signIn,
     signUp,
+    sendPasswordReset,
   } = useAuth();
 
   const [mode, setMode] = useState<AuthMode>("login");
@@ -34,16 +28,69 @@ export default function AuthScreen() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [resetSent, setResetSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setError(null);
     setSuccessMessage(null);
+    if (nextMode !== "reset") {
+      setResetSent(false);
+    }
     if (accountNotice) clearAccountNotice();
+  }
+
+  async function handleResetSubmit(event?: React.FormEvent) {
+    if (event) event.preventDefault();
+    if (submitting) return;
+
+    setError(null);
+
+    if (!hasSupabaseConfig) {
+      setError("Supabase keys are missing. Please check your .env.local file.");
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await sendPasswordReset(trimmedEmail);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+
+      setResetSent(true);
+      setResendCooldown(60);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (submitting) return;
+
+    if (mode === "reset") {
+      await handleResetSubmit();
+      return;
+    }
 
     setError(null);
     setSuccessMessage(null);
@@ -95,286 +142,388 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-[#F8F7FF] md:grid md:grid-cols-12">
-      {/* Desktop/Tablet (768px+) Left Brand Panel */}
-      <aside className="hidden flex-col justify-between bg-gradient-to-br from-[#4338CA] to-[#4F46E5] p-8 text-[#FFFFFF] md:col-span-5 md:flex lg:p-12">
-        <div className="flex items-center gap-2.5">
-          <BookOpen className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span className="text-xl font-bold tracking-tight">
-            Mistake Tracker
-          </span>
-        </div>
-
-        <div className="my-auto py-8">
-          <h1 className="text-3xl font-bold leading-tight tracking-tight lg:text-4xl">
-            Learn from every mistake.
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#EEF2FF]">
-            Write it down in seconds. Review it at the right time. Watch your
-            weak spots disappear.
-          </p>
-
-          <ul className="mt-8 space-y-4">
-            <li className="flex items-center gap-3 text-sm font-medium text-[#FFFFFF]">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FFFFFF]/15">
-                <Zap className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>Quick to add</span>
-            </li>
-            <li className="flex items-center gap-3 text-sm font-medium text-[#FFFFFF]">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FFFFFF]/15">
-                <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>A review plan that fits you</span>
-            </li>
-            <li className="flex items-center gap-3 text-sm font-medium text-[#FFFFFF]">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FFFFFF]/15">
-                <Smartphone className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>Works on phone, tablet and laptop</span>
-            </li>
-          </ul>
-        </div>
-
-        <p className="text-xs text-[#EEF2FF]/80">
-          Built for focused student revision.
-        </p>
-      </aside>
-
-      {/* Phone (< 768px) Compact Brand Header */}
-      <header className="flex min-h-[120px] flex-col justify-center bg-gradient-to-br from-[#4338CA] to-[#4F46E5] px-4 pt-5 pb-10 text-[#FFFFFF] md:hidden">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span className="text-lg font-bold tracking-tight">
-            Mistake Tracker
-          </span>
-        </div>
-        <p className="mt-1.5 text-sm text-[#EEF2FF]">
-          Learn from every mistake.
-        </p>
-      </header>
-
-      {/* Form Container */}
-      <main className="-mt-5 flex flex-1 items-start justify-center px-4 pb-8 md:col-span-7 md:mt-0 md:items-center md:p-6 lg:p-10">
-        <div className="w-full max-w-[440px] rounded-[16px] border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-[0_2px_12px_rgba(30,27,75,0.05)]">
-          <AnimatePresence>
-            {accountNotice && (
-              <motion.p
-                role="status"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.15 }}
-                className="mb-4 rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
-              >
-                {accountNotice}
-              </motion.p>
-            )}
-          </AnimatePresence>
-
-          {/* Segmented Control */}
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="grid grid-cols-2 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-1"
+    <AuthSplitShell>
+      <AnimatePresence>
+        {accountNotice && (
+          <motion.p
+            role="status"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="mb-4 rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "login"}
-              onClick={() => switchMode("login")}
-              className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
-                mode === "login"
-                  ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
-                  : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
-              }`}
-            >
-              Log in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "signup"}
-              onClick={() => switchMode("signup")}
-              className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
-                mode === "signup"
-                  ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
-                  : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
-              }`}
-            >
-              Create account
-            </button>
-          </div>
+            {accountNotice}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={mode}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="mt-6"
-            >
+      {/* Segmented Control (hidden in Reset password mode) */}
+      {mode !== "reset" && (
+        <div
+          role="tablist"
+          aria-label="Authentication mode"
+          className="mb-6 grid grid-cols-2 rounded-[12px] border border-[#E5E7EB] bg-[#F8F7FF] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "login"}
+            onClick={() => switchMode("login")}
+            className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
+              mode === "login"
+                ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
+                : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+            }`}
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "signup"}
+            onClick={() => switchMode("signup")}
+            className={`min-h-[44px] cursor-pointer rounded-[10px] text-sm transition-colors ${
+              mode === "signup"
+                ? "bg-[#EEF2FF] font-semibold text-[#4338CA]"
+                : "font-medium text-[#6B7280] hover:text-[#1E1B4B]"
+            }`}
+          >
+            Create account
+          </button>
+        </div>
+      )}
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={mode}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.18 }}
+        >
+          {mode === "reset" ? (
+            <>
               <h2 className="text-xl font-bold text-[#1E1B4B]">
-                {mode === "login" ? "Welcome back" : "Create your account"}
+                Forgot your password?
               </h2>
               <p className="mt-1 text-sm text-[#6B7280]">
-                {mode === "login"
-                  ? "Log in to see your mistakes and review plan."
-                  : "Sign up with your email and a password."}
+                Enter your email and we will send you a link to choose a new
+                one.
               </p>
-            </motion.div>
-          </AnimatePresence>
 
-          {!hasSupabaseConfig && (
-            <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
-              Supabase keys are missing. Please check your .env.local file.
-            </p>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
-              >
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError(null);
-                  if (accountNotice) clearAccountNotice();
-                }}
-                placeholder="you@example.com"
-                className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="auth-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError(null);
-                    if (accountNotice) clearAccountNotice();
-                  }}
-                  placeholder="••••••••"
-                  className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-5 w-5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {mode === "signup" && (
-                <p className="mt-1.5 text-xs text-[#6B7280]">
-                  At least 8 characters.
+              {!hasSupabaseConfig && (
+                <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
+                  Supabase keys are missing. Please check your .env.local file.
                 </p>
               )}
-            </div>
 
-            <AnimatePresence>
-              {error && (
-                <motion.p
-                  role="alert"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                  className="text-sm font-medium text-[#DC2626]"
-                >
-                  {error}
-                </motion.p>
-              )}
-            </AnimatePresence>
+              {resetSent ? (
+                <div className="mt-5 space-y-4">
+                  <p
+                    role="status"
+                    className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-3 text-sm font-medium text-[#16A34A]"
+                  >
+                    If an account exists for this email, a reset link is on its
+                    way. Please check your inbox and your spam folder.
+                  </p>
 
-            <AnimatePresence>
-              {successMessage && (
-                <motion.p
-                  role="status"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                  className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
-                >
-                  {successMessage}
-                </motion.p>
-              )}
-            </AnimatePresence>
+                  <AnimatePresence>
+                    {error && (
+                      <motion.p
+                        role="alert"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15 }}
+                        className="text-sm font-medium text-[#DC2626]"
+                      >
+                        {error}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {submitting ? (
-                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-              ) : mode === "login" ? (
-                "Log in"
+                  <button
+                    type="button"
+                    disabled={submitting || resendCooldown > 0}
+                    onClick={() => void handleResetSubmit()}
+                    className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] text-sm font-semibold text-[#1E1B4B] transition-colors hover:border-[#4338CA]/40 hover:bg-[#F8F7FF] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitting ? (
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : resendCooldown > 0 ? (
+                      `Resend in ${resendCooldown}s`
+                    ) : (
+                      "Resend link"
+                    )}
+                  </button>
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => switchMode("login")}
+                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                    >
+                      Back to log in
+                    </button>
+                  </div>
+                </div>
               ) : (
-                "Create account"
+                <form
+                  onSubmit={(e) => void handleSubmit(e)}
+                  noValidate
+                  className="mt-5 space-y-4"
+                >
+                  <div>
+                    <label
+                      htmlFor="reset-email"
+                      className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="reset-email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="you@example.com"
+                      className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                    />
+                  </div>
+
+                  <AnimatePresence>
+                    {error && (
+                      <motion.p
+                        role="alert"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15 }}
+                        className="text-sm font-medium text-[#DC2626]"
+                      >
+                        {error}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {submitting ? (
+                      <Loader2
+                        className="h-5 w-5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      "Send reset link"
+                    )}
+                  </button>
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => switchMode("login")}
+                      className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                    >
+                      Back to log in
+                    </button>
+                  </div>
+                </form>
               )}
-            </button>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 className="text-xl font-bold text-[#1E1B4B]">
+                  {mode === "login" ? "Welcome back" : "Create your account"}
+                </h2>
+                <p className="mt-1 text-sm text-[#6B7280]">
+                  {mode === "login"
+                    ? "Log in to see your mistakes and review plan."
+                    : "Sign up with your email and a password."}
+                </p>
+              </div>
 
-            <p className="text-center text-xs leading-relaxed text-[#6B7280]">
-              We only keep your email and password so your mistakes can be saved
-              for you.
-            </p>
-          </form>
+              {!hasSupabaseConfig && (
+                <p className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
+                  Supabase keys are missing. Please check your .env.local file.
+                </p>
+              )}
 
-          <div className="mt-5 border-t border-[#E5E7EB] pt-4 text-center text-sm text-[#6B7280]">
-            {mode === "login" ? (
-              <>
-                New here?{" "}
+              <form
+                onSubmit={(e) => void handleSubmit(e)}
+                noValidate
+                className="mt-5 space-y-4"
+              >
+                <div>
+                  <label
+                    htmlFor="auth-email"
+                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) setError(null);
+                      if (accountNotice) clearAccountNotice();
+                    }}
+                    placeholder="you@example.com"
+                    className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="auth-password"
+                    className="mb-1.5 block text-sm font-medium text-[#1E1B4B]"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="auth-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={
+                        mode === "login" ? "current-password" : "new-password"
+                      }
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (error) setError(null);
+                        if (accountNotice) clearAccountNotice();
+                      }}
+                      placeholder="••••••••"
+                      className="h-[48px] w-full rounded-[12px] border border-[#E5E7EB] bg-[#FFFFFF] pr-12 pl-3.5 text-base text-[#1E1B4B] placeholder:text-[#6B7280] focus:border-[#4338CA] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute top-0 right-0 flex h-[48px] w-[48px] cursor-pointer items-center justify-center text-[#6B7280] hover:text-[#1E1B4B]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-5 w-5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+
+                  {mode === "signup" ? (
+                    <p className="mt-1.5 text-xs text-[#6B7280]">
+                      At least 8 characters.
+                    </p>
+                  ) : (
+                    <div className="mt-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => switchMode("reset")}
+                        className="inline-flex min-h-[44px] cursor-pointer items-center px-1 text-sm font-medium text-[#4338CA] hover:text-[#3730A3]"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <AnimatePresence>
+                  {error && (
+                    <motion.p
+                      role="alert"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="text-sm font-medium text-[#DC2626]"
+                    >
+                      {error}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {successMessage && (
+                    <motion.p
+                      role="status"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="rounded-[12px] border border-[#16A34A]/25 bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-medium text-[#16A34A]"
+                    >
+                      {successMessage}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+
                 <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                  type="submit"
+                  disabled={submitting}
+                  className="flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#4338CA] text-base font-semibold text-[#FFFFFF] shadow-[0_2px_12px_rgba(67,56,202,0.2)] transition-colors hover:bg-[#3730A3] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  Create an account
+                  {submitting ? (
+                    <Loader2
+                      className="h-5 w-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : mode === "login" ? (
+                    "Log in"
+                  ) : (
+                    "Create account"
+                  )}
                 </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
-                >
-                  Log in
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
+
+                <p className="text-center text-xs leading-relaxed text-[#6B7280]">
+                  We only keep your email and password so your mistakes can be
+                  saved for you.
+                </p>
+              </form>
+
+              <div className="mt-5 border-t border-[#E5E7EB] pt-4 text-center text-sm text-[#6B7280]">
+                {mode === "login" ? (
+                  <>
+                    New here?{" "}
+                    <button
+                      type="button"
+                      onClick={() => switchMode("signup")}
+                      className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                    >
+                      Create an account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => switchMode("login")}
+                      className="cursor-pointer font-semibold text-[#4338CA] hover:text-[#3730A3]"
+                    >
+                      Log in
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </AuthSplitShell>
   );
 }
