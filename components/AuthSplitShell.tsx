@@ -2,10 +2,14 @@
 
 import type { ReactNode } from "react";
 import { BookOpen, CalendarCheck, Smartphone, Zap } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function AuthSplitShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-app md:grid md:grid-cols-12">
+    <div className="relative flex min-h-dvh w-full flex-col bg-app md:grid md:grid-cols-12">
+      <div className="absolute top-3 right-3 z-20 md:top-5 md:right-6">
+        <ThemeToggle className="border border-line bg-surface shadow-card md:border-transparent md:bg-transparent md:shadow-none" />
+      </div>
       {/* Desktop/Tablet (768px+) Left Brand Panel */}
       <aside className="hidden flex-col justify-between bg-gradient-to-br from-brand-panel to-brand-panel-end p-8 text-white md:col-span-5 md:flex lg:p-12">
         <div className="flex items-center gap-2.5">

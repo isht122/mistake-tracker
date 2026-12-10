@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import AccountDialog from "@/components/AccountDialog";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/lib/AuthContext";
 
 interface NavItem {
@@ -171,20 +172,24 @@ export default function AppShell({
 
         {/* Account block at bottom of sidebar */}
         <div className="mt-auto flex flex-col items-center gap-3 border-t border-line pt-4 lg:items-stretch">
-          <button
-            type="button"
-            onClick={() => setIsAccountOpen(true)}
-            title="Account"
-            aria-label="Account"
-            className="flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] text-left transition-colors hover:bg-app focus-visible:outline-2 focus-visible:outline-brand-text lg:w-full lg:justify-start lg:px-2"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
-              {avatarLetter}
-            </span>
-            <span className="hidden min-w-0 truncate text-sm font-medium text-ink lg:inline">
-              {email}
-            </span>
-          </button>
+          <div className="flex flex-col-reverse items-center gap-3 lg:flex-row lg:items-center lg:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsAccountOpen(true)}
+              title="Account"
+              aria-label="Account"
+              className="flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] text-left transition-colors hover:bg-app focus-visible:outline-2 focus-visible:outline-brand-text lg:min-w-0 lg:flex-1 lg:justify-start lg:px-2"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
+                {avatarLetter}
+              </span>
+              <span className="hidden min-w-0 truncate text-sm font-medium text-ink lg:inline">
+                {email}
+              </span>
+            </button>
+
+            <ThemeToggle />
+          </div>
 
           <button
             type="button"
@@ -206,28 +211,31 @@ export default function AppShell({
           ref={mobileMenuRef}
           className="sticky top-0 z-30 flex h-[56px] w-full items-center justify-between border-b border-line bg-surface px-4 sm:hidden"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <BookOpen
               className="h-5 w-5 shrink-0 text-brand-text"
               aria-hidden="true"
             />
-            <span className="text-base font-bold tracking-tight text-ink">
+            <span className="truncate text-base font-bold tracking-tight text-ink">
               Mistake Tracker
             </span>
           </div>
 
-          <button
-            ref={mobileAvatarButtonRef}
-            type="button"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            aria-expanded={isMobileMenuOpen}
-            aria-label="Account menu"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
-              {avatarLetter}
-            </span>
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            <button
+              ref={mobileAvatarButtonRef}
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label="Account menu"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">
+                {avatarLetter}
+              </span>
+            </button>
+          </div>
 
           {isMobileMenuOpen && (
             <div className="absolute top-[60px] right-4 z-40 w-64 rounded-[16px] border border-line bg-surface p-4 shadow-card">
