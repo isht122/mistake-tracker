@@ -7,7 +7,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthSplitShell from "@/components/AuthSplitShell";
 import { useAuth } from "@/lib/AuthContext";
 
-type ResetStage = "checking" | "invalid" | "expired" | "form";
+type ResetStage = "checking" | "invalid" | "expired" | "timeout" | "form";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -28,38 +28,56 @@ function ResetPasswordContent() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const initialParamsRef = useRef<{
+    tokenHash: string | null;
+    type: string | null;
+  } | null>(null);
+  if (initialParamsRef.current === null) {
+    initialParamsRef.current = {
+      tokenHash: searchParams.get("token_hash"),
+      type: searchParams.get("type"),
+    };
+  }
+
   const verifiedOnceRef = useRef(false);
+  const settledRef = useRef(false);
 
   useEffect(() => {
     if (verifiedOnceRef.current) return;
     verifiedOnceRef.current = true;
 
-    const tokenHash = searchParams.get("token_hash");
-    const type = searchParams.get("type");
-
-    // Strip recovery parameters from the address bar and browser history immediately.
-    window.history.replaceState(null, "", "/reset-password");
+    const { tokenHash, type } = initialParamsRef.current ?? {
+      tokenHash: null,
+      type: null,
+    };
 
     if (!tokenHash || type !== "recovery") {
+      settledRef.current = true;
+      window.history.replaceState(null, "", "/reset-password");
       setStage("invalid");
       return;
     }
 
-    let active = true;
-
     void verifyRecovery(tokenHash).then((result) => {
-      if (!active) return;
-      if (result.ok) {
-        setStage("form");
-      } else {
-        setStage("expired");
-      }
+      if (settledRef.current) return;
+      settledRef.current = true;
+      window.history.replaceState(null, "", "/reset-password");
+      setStage(result.ok ? "form" : "expired");
     });
+  }, [verifyRecovery]);
 
-    return () => {
-      active = false;
-    };
-  }, [searchParams, verifyRecovery]);
+  useEffect(() => {
+    if (stage !== "checking") return;
+
+    const timer = setTimeout(() => {
+      if (settledRef.current) return;
+      settledRef.current = true;
+      window.history.replaceState(null, "", "/reset-password");
+      setStage("timeout");
+    }, 10_000);
+
+    return () => clearTimeout(timer);
+  }, [stage]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -115,13 +133,15 @@ function ResetPasswordContent() {
     );
   }
 
-  if (stage === "invalid" || stage === "expired") {
+  if (stage === "invalid" || stage === "expired" || stage === "timeout") {
     return (
       <div className="space-y-4 py-4 text-center">
         <h2 className="text-xl font-bold text-[#1E1B4B]">
           {stage === "invalid"
             ? "This reset link is not valid."
-            : "This link has expired or was already used."}
+            : stage === "timeout"
+              ? "This is taking too long. Please request a new link."
+              : "This link has expired or was already used."}
         </h2>
         <button
           type="button"
