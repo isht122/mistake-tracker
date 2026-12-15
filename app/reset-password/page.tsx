@@ -113,7 +113,7 @@ function ResetPasswordContent() {
       setAccountNotice(
         "Your password has been changed. Please log in with your new password.",
       );
-      router.push("/");
+      router.push("/login");
     } finally {
       setSubmitting(false);
     }
@@ -145,7 +145,7 @@ function ResetPasswordContent() {
         </h2>
         <button
           type="button"
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/login")}
           className="flex h-[56px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-brand text-base font-semibold text-white shadow-card transition-colors hover:bg-brand-hover"
         >
           Request a new link

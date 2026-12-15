@@ -11,9 +11,29 @@ import { SubjectsProvider } from "@/lib/SubjectsContext";
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, loading } = useAuth();
+  const { user, loading, accountNotice } = useAuth();
 
-  if (pathname === "/reset-password") {
+  if (pathname === "/reset-password" || pathname === "/login") {
+    return <>{children}</>;
+  }
+
+  if (pathname === "/") {
+    if (!loading && user) {
+      return (
+        <div key={user.id} className="min-h-dvh w-full">
+          <SubjectsProvider>
+            <MistakesProvider>
+              <OnboardingGate>{children}</OnboardingGate>
+            </MistakesProvider>
+          </SubjectsProvider>
+        </div>
+      );
+    }
+
+    if (!loading && !user && accountNotice) {
+      return <AuthScreen />;
+    }
+
     return <>{children}</>;
   }
 

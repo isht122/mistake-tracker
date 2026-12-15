@@ -10,7 +10,11 @@ type AuthMode = "login" | "signup" | "reset";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function AuthScreen() {
+export default function AuthScreen({
+  initialMode = "login",
+}: {
+  initialMode?: "login" | "signup";
+}) {
   const {
     hasSupabaseConfig,
     accountNotice,
@@ -20,7 +24,14 @@ export default function AuthScreen() {
     sendPasswordReset,
   } = useAuth();
 
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+    setSuccessMessage(null);
+    setResetSent(false);
+  }, [initialMode]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

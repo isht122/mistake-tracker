@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import AuthGate from "@/components/AuthGate";
 import { AuthProvider } from "@/lib/AuthContext";
+import { getSiteUrl } from "@/lib/siteUrl";
 import { ThemeProvider } from "@/lib/ThemeContext";
 import "./globals.css";
 
@@ -18,8 +19,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: "Mistake Tracker",
   description: "Write down your mistakes by subject and review them later.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const viewport: Viewport = {
